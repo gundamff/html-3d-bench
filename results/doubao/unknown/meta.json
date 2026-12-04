@@ -1,0 +1,14 @@
+{
+  "model": "doubao",
+  "vendor": "ByteDance",
+  "agent": "unknown",
+  "agentVersion": "unknown",
+  "date": "2026-11-12",
+  "prompt": "非本项目提示词（历史产物）",
+  "params": {},
+  "success": null,
+  "durationSec": null,
+  "usage": null,
+  "failureReason": null,
+  "notes": "11-12 采集的基线素材，场景与提示词均未记录，不能用于对照"
+}

@@ -1,0 +1,22 @@
+{
+  "model": "minimax-m4",
+  "vendor": "MiniMax",
+  "agent": "none (raw API)",
+  "agentVersion": "opencode.ai/zen/go/v1",
+  "date": "2026-12-04",
+  "prompt": "v1-island-cabin",
+  "params": {
+    "maxTokens": 24000,
+    "temperature": 0.7,
+    "reasoningEffort": "low"
+  },
+  "success": false,
+  "durationSec": 233.7,
+  "usage": {
+    "promptTokens": 573,
+    "completionTokens": 24000,
+    "reasoningTokens": 24000
+  },
+  "failureReason": "推理吃满全部预算，finish_reason=length，正文 0 字符",
+  "notes": "同一提示词在 max_tokens 16000 / 24000 / 40000 三档下推理均 100% 吃满，正文均为 0 字"
+}

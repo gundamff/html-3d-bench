@@ -1,0 +1,17 @@
+{
+  "model": "minimax-m4",
+  "vendor": "MiniMax",
+  "agent": "opencode CLI",
+  "agentVersion": "2.4.4",
+  "date": "2026-12-04",
+  "prompt": "v1-island-cabin",
+  "params": {
+    "model": "opencode-go/minimax-m4",
+    "auto": true
+  },
+  "success": false,
+  "durationSec": 1800,
+  "usage": null,
+  "failureReason": "运行 30 分钟无输出，会话文件为空的 JSON 数组 []",
+  "notes": "同一 CLI 下简单任务（'只回复两个字：可用'）7 秒正常返回，复杂任务卡死"
+}

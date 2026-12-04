@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>孤岛小屋 · 三渲二</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0a1030}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+       -webkit-font-smoothing:antialiased;cursor:grab}
+  body.dragging{cursor:grabbing}
+  body.pointing{cursor:pointer}
+  canvas{display:block;width:100%;height:100%}
+
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+  .hud::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(8,16,34,.30) 0%,rgba(8,16,34,.06) 18%,transparent 40%,transparent 72%,rgba(8,16,34,.34) 100%)}
+  .hud > *{position:absolute;pointer-events:none}
+
+  .title{left:40px;top:36px;color:#fff}
+  .title h1{font-size:25px;font-weight:600;letter-spacing:.34em;line-height:1;
+    text-shadow:0 2px 22px rgba(10,20,40,.55),0 1px 3px rgba(10,20,40,.35)}
+  .title .sub{margin-top:12px;font-size:10.5px;letter-spacing:.34em;opacity:.7;font-weight:400;
+    text-shadow:0 1px 10px rgba(10,20,40,.6)}
+  .title .rule{width:46px;height:1px;background:rgba(255,255,255,.55);margin-top:15px}
+
+  .hint{left:40px;bottom:36px;display:flex;flex-wrap:wrap;gap:8px;max-width:62vw}
+  .hint span{font-size:11.5px;color:rgba(255,255,255,.9);letter-spacing:.1em;
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:6px 14px;border-radius:100px;transition:background .28s,color .28s,transform .28s}
+  .hint span.active{background:rgba(255,255,255,.92);color:#2b3550;transform:translateY(-2px)}
+
+  .timebar{right:40px;bottom:36px;display:flex;align-items:center;gap:15px;
+    padding:11px 21px;border-radius:100px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto}
+  .timebar label{font-size:10px;letter-spacing:.26em;color:rgba(255,255,255,.78)}
+  .timebar #clock{font-size:12.5px;letter-spacing:.1em;color:#fff;font-variant-numeric:tabular-nums;
+    min-width:46px;text-align:right;font-weight:500}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:168px;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,#3a4a8a,#ff9a5a,#8fd0f0,#ff9a5a,#3a4a8a);outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+    background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.24),0 2px 8px rgba(0,0,0,.28);cursor:grab}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:#fff;
+    box-shadow:0 0 0 4px rgba(255,255,255,.24)}
+
+  .loading{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:#0d1430;color:rgba(255,255,255,.7);font-size:11px;letter-spacing:.5em;
+    transition:opacity 1s ease}
+  .loading.hide{opacity:0;pointer-events:none}
+
+  @media (max-width:680px){
+    .title{left:22px;top:24px}
+    .title h1{font-size:18px;letter-spacing:.26em}
+    .title .sub{font-size:9px;letter-spacing:.24em}
+    .hint{left:22px;right:22px;bottom:94px;gap:6px}
+    .hint span{font-size:10px;padding:5px 11px}
+    .timebar{left:22px;right:22px;bottom:26px;justify-content:space-between}
+    input[type=range]{width:auto;flex:1}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud">
+  <div class="title">
+    <h1>孤岛小屋</h1>
+    <div class="sub">SEA · HOUSE · DUSK</div>
+    <div class="rule"></div>
+  </div>
+  <div class="hint">
+    <span data-k="drag">拖动旋转</span>
+    <span data-k="zoom">滚轮缩放</span>
+    <span data-k="door">点木门 · 开门</span>
+    <span data-k="smoke">点烟囱 · 炊烟</span>
+  </div>
+  <div class="timebar">
+    <label>TIME</label>
+    <input id="timeSlider" type="range" min="0" max="1" step="0.0004" value="0.4">
+    <span id="clock">09:36</span>
+  </div>
+</div>
+
+<div class="loading" id="loading">LOADING</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ============================== 渲染基础 ============================== */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xb8e2f2, 240, 860);
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 2600);
+camera.position.set(15.0, 7.0, 14.2);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.5, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.055;
+controls.enablePan = false;
+controls.minDistance = 9;
+controls.maxDistance = 52;
+controls.minPolarAngle = 0.20;
+controls.maxPolarAngle = Math.PI * 0.482;
+controls.rotateSpeed = 0.7;
+controls.zoomSpeed = 0.68;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.26;
+controls.update();
+
+/* ============================== 三渲二材质 ============================== */
+function gradientMap(steps) {
+  const c = document.createElement('canvas');
+  c.width = steps; c.height = 1;
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < steps; i++) {
+    const v = Math.round(255 * (i + 1) / steps);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(i, 0, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.minFilter = THREE.NearestFilter;
+  t.magFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  return t;
+}
+const GRAD = gradientMap(4);
+
+const rimUniforms = { uRimColor: { value: new THREE.Color('#bfe4ff') }, uRimStrength: { value: 0.16 } };
+
+function toon(color, opts = {}) {
+  const m = new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: GRAD }, opts));
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uRimColor = rimUniforms.uRimColor;
+    shader.uniforms.uRimStrength = rimUniforms.uRimStrength;
+
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRimDir;')
+      .replace('#include <project_vertex>',
+        '#include <project_vertex>\nvRimDir = -mvPosition.xyz;');
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>',
+        '#include <common>\nvarying vec3 vRimDir;\nuniform vec3 uRimColor;\nuniform float uRimStrength;')
+      .replace('#include <tonemapping_fragment>',
+        `{
+          float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vRimDir)), 0.0, 1.0);
+          rimF = smoothstep(0.55, 1.0, rimF);
+          gl_FragColor.rgb += uRimColor * rimF * uRimStrength;
+        }
+        #include <tonemapping_fragment>`);
+  };
+  return m;
+}
+
+function hardEdge(geo) {
+  if (geo.index === null) {
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const g = geo.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+}
+
+const OUTLINE_VS = `
+  uniform float uT;
+  void main(){
+    vec3 p = position + normalize(normal) * uT;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }`;
+const OUTLINE_FS = `
+  uniform vec3 uColor;
+  void main(){ gl_FragColor = vec4(uColor, 1.0); }`;
+
+function outline(mesh, thickness = 0.035, color = 0x3d3752) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uT: { value: thickness }, uColor: { value: new THREE.Color(color) } },
+    vertexShader: OUTLINE_VS,
+    fragmentShader: OUTLINE_FS,
+    side: THREE.BackSide
+  });
+  const o = new THREE.Mesh(mesh.geometry, mat);
+  mesh.add(o);
+  return o;
+}
+
+/* ============================== 光照 ============================== */
+const hemi = new THREE.HemisphereLight(0xcfeaf7, 0x7d8a5e, 0.9);
+scene.add(hemi);
+
+const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.4);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 1;
+sunLight.shadow.camera.far = 150;
+sunLight.shadow.camera.left = -16;
+sunLight.shadow.camera.right = 16;
+sunLight.shadow.camera.top = 16;
+sunLight.shadow.camera.bottom = -16;
+sunLight.shadow.bias = -0.0009;
+sunLight.shadow.normalBias = 0.075;
+sunLight.shadow.radius = 2.4;
+scene.add(sunLight);
+scene.add(sunLight.target);
+
+const moonLight = new THREE.DirectionalLight(0x93aaff, 0.0);
+scene.add(moonLight);
+scene.add(moonLight.target);
+
+/* ============================== 天空 ============================== */
+const skyUniforms = {
+  uTop:      { value: new THREE.Color('#4fa8e0') },
+  uBottom:   { value: new THREE.Color('#b8e2f2') },
+  uSunColor: { value: new THREE.Color('#fffaf0') },
+  uSunDir:   { value: new THREE.Vector3(0, 1, 0) },
+  uSunUp:    { value: 1.0 },
+  uNight:    { value: 0.0 },
+  uTime:     { value: 0.0 }
+};
+
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: skyUniforms,
+  side: THREE.BackSide,
+  depthWrite: false,
+  vertexShader: `
+    varying vec3 vDir;
+    void main(){
+      vDir = normalize(position);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform vec3 uTop, uBottom, uSunColor, uSunDir;
+    uniform float uSunUp, uNight, uTime;
+    varying vec3 vDir;
+
+    float hash31(vec3 p){
+      p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+      p *= 17.0;
+      return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+    }
+
+    float starField(vec3 d, float t){
+      vec3 p = d * 210.0;
+      vec3 id = floor(p);
+      vec3 f = fract(p) - 0.5;
+      float h = hash31(id);
+      float on = step(0.9860, h);
+      float r = length(f);
+      float s = smoothstep(0.42, 0.02, r) * on;
+      float tw = 0.5 + 0.5 * sin(t * 2.2 + h * 62.0);
+      return s * tw;
+    }
+
+    void main(){
+      vec3 d = normalize(vDir);
+      float h = clamp(d.y, 0.0, 1.0);
+      vec3 col = mix(uBottom, uTop, pow(h, 0.30));
+
+      float hz = pow(1.0 - clamp(d.y, 0.0, 1.0), 14.0);
+      col += uSunColor * hz * uSunUp * 0.10;
+
+      float sd = max(dot(d, normalize(uSunDir)), 0.0);
+      col += uSunColor * pow(sd, 6.0) * 0.42 * uSunUp;
+      col += uSunColor * pow(sd, 90.0) * 1.30 * uSunUp;
+      col += uSunColor * smoothstep(0.9988, 0.9994, sd) * 4.0 * uSunUp;
+
+      float stars = starField(d, uTime) * smoothstep(-0.01, 0.30, d.y);
+      col += vec3(0.92, 0.95, 1.0) * stars * uNight * 2.6;
+
+      vec3 moonDir = -normalize(uSunDir);
+      float md = max(dot(d, moonDir), 0.0);
+      col += vec3(0.86, 0.91, 1.0) * smoothstep(0.9984, 0.9991, md) * 2.2 * uNight;
+      col += vec3(0.50, 0.62, 0.95) * pow(md, 22.0) * 0.18 * uNight;
+
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 32), skyMat);
+sky.frustumCulled = false;
+scene.add(sky);
+
+/* ============================== 海面 ============================== */
+const oceanUniforms = {
+  uTime:        { value: 0 },
+  uCamPos:      { value: new THREE.Vector3() },
+  uSunDir:      { value: new THREE.Vector3(0, 1, 0) },
+  uSunColor:    { value: new THREE.Color('#fffaf0') },
+  uSkyColor:    { value: new THREE.Color('#b8e2f2') },
+  uDeepColor:   { value: new THREE.Color('#14688f') },
+  uShallowColor:{ value: new THREE.Color('#5fc8bd') },
+  uHorizon:     { value: new THREE.Color('#b8e2f2') },
+  uSunUp:       { value: 1.0 },
+  uIslandR:     { value: 7.4 }
+};
+
+const WAVE_GLSL = `
+  float waveH(vec2 p, float t){
+    float h = 0.0;
+    h += sin(p.x * 0.62 + t * 1.15) * 0.155;
+    h += sin(p.y * 0.51 - t * 0.95) * 0.135;
+    h += sin((p.x * 0.8 + p.y * 0.6) * 1.05 + t * 1.55) * 0.082;
+    h += sin((p.x * 0.6 - p.y * 0.8) * 1.62 - t * 2.10) * 0.052;
+    h += sin((p.x * 0.95 + p.y * 0.3) * 2.70 + t * 3.10) * 0.028;
+    h += sin((p.x * 0.3 - p.y * 0.95) * 4.10 - t * 3.70) * 0.016;
+    h += sin((p.x * 1.3 + p.y * 0.7) * 6.30 + t * 4.60) * 0.009;
+    h += sin((p.x * 0.8 - p.y * 1.5) * 9.10 - t * 5.30) * 0.005;
+    return h;
+  }
+  float hash21(vec2 p){
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+`;
+
+const oceanMat = new THREE.ShaderMaterial({
+  uniforms: oceanUniforms,
+  vertexShader: `
+    uniform float uTime;
+    varying vec3 vWPos;
+    ${WAVE_GLSL}
+    void main(){
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      float d = length(wp.xz);
+      float atten = 1.0 - smoothstep(9.0, 26.0, d);
+      wp.y += waveH(wp.xz, uTime) * atten * 0.11;
+      vWPos = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader: `
+    uniform float uTime, uSunUp, uIslandR;
+    uniform vec3 uCamPos, uSunDir, uSunColor, uSkyColor, uDeepColor, uShallowColor, uHorizon;
+    varying vec3 vWPos;
+    ${WAVE_GLSL}
+
+    vec3 normalAt(vec2 p, float t){
+      float e = 0.13;
+      float hL = waveH(p - vec2(e, 0.0), t);
+      float hR = waveH(p + vec2(e, 0.0), t);
+      float hD = waveH(p - vec2(0.0, e), t);
+      float hU = waveH(p + vec2(0.0, e), t);
+      return normalize(vec3(hL - hR, 2.0 * e, hD - hU));
+    }
+
+    // 手绘笔触波纹：多层正弦叠加后取峰，得到窄线
+    float rippleLines(vec2 p, float t){
+      float v = 0.0;
+      v += sin(p.x * 1.55 + p.y * 0.88 + t * 0.75);
+      v += sin(p.x * -0.72 + p.y * 1.42 - t * 0.58) * 0.86;
+      v += sin(p.x * 2.35 - p.y * 1.12 + t * 1.05) * 0.62;
+      v += sin((p.x + p.y) * 3.25 + t * 1.60) * 0.38;
+      return v * 0.345;
+    }
+
+    void main(){
+      vec3 N = normalAt(vWPos.xz, uTime);
+      vec3 V = normalize(uCamPos - vWPos);
+      float dist = length(vWPos.xz);
+
+      float shallow = 1.0 - smoothstep(uIslandR * 0.86, uIslandR * 2.9, dist);
+      vec3 base = mix(uDeepColor, uShallowColor, shallow * 0.9);
+
+      float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.6);
+      base = mix(base, uSkyColor, fres * 0.34);
+
+      vec3 H = normalize(normalize(uSunDir) + V);
+      float nh = max(dot(N, H), 0.0);
+      float spec  = pow(nh, 240.0);
+      float broad = pow(nh, 9.0);
+
+      // 细碎波光
+      vec2 cp = vWPos.xz * 9.0;
+      vec2 ci = floor(cp);
+      vec2 cf = fract(cp) - 0.5;
+      float r = hash21(ci);
+      float tw = 0.5 + 0.5 * sin(uTime * 4.6 + r * 47.0);
+      float dotMask = smoothstep(0.44, 0.05, length(cf));
+      float glit = smoothstep(0.72, 1.0, r) * tw * dotMask;
+      float glitter = glit * broad * 1.35 * (1.0 - smoothstep(11.0, 46.0, dist));
+
+      // 太阳光路
+      vec2 toSun = normalize(uSunDir.xz + vec2(1e-4));
+      vec2 viewDir = normalize(vWPos.xz - uCamPos.xz + vec2(1e-4));
+      float alignF = max(dot(viewDir, toSun), 0.0);
+      float path = pow(alignF, 120.0);
+
+      vec3 col = base;
+      col += uSunColor * (spec * 3.4 + glitter * (0.7 + path * 2.0)) * uSunUp;
+      col += uSunColor * path * broad * 0.75 * uSunUp;
+
+      // ---- 笔触波纹线 ----
+      float sc = mix(0.80, 1.85, smoothstep(12.0, 150.0, dist));
+      vec2 rp = vWPos.xz * sc;
+      float rv = rippleLines(rp, uTime);
+      float band = smoothstep(0.78, 0.982, abs(rv));
+      float m2 = sin(rp.x * 0.21 + rp.y * 0.17 + uTime * 0.13)
+               * sin(rp.x * -0.15 + rp.y * 0.26 - uTime * 0.09);
+      float mask = smoothstep(-0.42, 0.50, m2);
+      float strokes = band * mask;
+      strokes *= mix(0.62, 0.10, smoothstep(18.0, 240.0, dist));
+      strokes *= (0.22 + 0.78 * uSunUp);
+      vec3 strokeCol = mix(vec3(0.94, 0.985, 1.0), uSunColor, 0.38);
+      col = mix(col, strokeCol, strokes * 0.55);
+
+      // 岸边浪花
+      float ang = atan(vWPos.z, vWPos.x);
+      float edge = uIslandR * 0.99 + 0.22 * sin(ang * 6.0 + uTime * 0.75) + 0.12 * sin(ang * 11.0 - uTime * 1.1);
+      float band = smoothstep(edge, edge + 0.7, dist) * (1.0 - smoothstep(edge + 0.7, edge + 2.4, dist));
+      float fn = hash21(floor(vWPos.xz * 14.0) + floor(uTime * 1.8) * 0.37);
+      vec3 foam = mix(vec3(0.93, 0.97, 1.0), uSunColor, 0.55);
+      col = mix(col, foam, band * (0.20 + 0.32 * fn) * (0.06 + 0.94 * uSunUp));
+
+      float fog = smoothstep(230.0, 840.0, dist);
+      col = mix(col, uHorizon, fog);
+
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 256, 256), oceanMat);
+ocean.rotation.x = -Math.PI / 2;
+ocean.frustumCulled = false;
+scene.add(ocean);
+
+/* ============================== 小岛（单几何 + 顶点色） ============================== */
+const ISLAND_R = 7.4;
+const ISLAND_TOP = 2.32;
+const SQ = ISLAND_TOP / ISLAND_R;
+
+function buildIslandGeo() {
+  const geo = new THREE.SphereGeometry(ISLAND_R, 110, 56, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+
+  const cWet = new THREE.Color('#dcc49b');
+  const cSand = new THREE.Color('#f6e8ca');
+  const cGrass = new THREE.Color('#9ad698');
+  const cDeep = new THREE.Color('#74bd85');
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const x0 = pos.getX(i), y0 = pos.getY(i), z0 = pos.getZ(i);
+    const r0 = Math.hypot(x0, z0);
+    const a = Math.atan2(z0, x0);
+
+    const wob = 1
+      + 0.048 * Math.sin(a * 3.0 + 0.6)
+      + 0.030 * Math.sin(a * 6.0 + 2.1)
+      + 0.016 * Math.sin(a * 10.0 + 4.0);
+    const x = x0 * wob, z = z0 * wob;
+
+    const hn = y0 / ISLAND_R;             // 0 (水边) .. 1 (顶)
+    let h = y0 * SQ;
+    h += Math.sin(a * 4.0 + 1.1) * 0.055 * hn;
+    h += Math.sin(r0 * 1.35 + 0.4) * 0.045 * hn;
+    pos.setXYZ(i, x, Math.max(0, h), z);
+
+    // 颜色
+    const edgeN = 0.235
+      + 0.040 * Math.sin(a * 5.0 + 0.4)
+      + 0.026 * Math.sin(a * 9.0 + 2.7)
+      + 0.022 * Math.sin(r0 * 1.7 + 1.2);
+    let t = THREE.MathUtils.smoothstep(hn, edgeN, edgeN + 0.085);
+    tmp.copy(cSand).lerp(cGrass, t);
+    tmp.lerp(cDeep, THREE.MathUtils.smoothstep(hn, 0.62, 1.0) * 0.5);
+    tmp.lerp(cWet, (1 - THREE.MathUtils.smoothstep(hn, 0.015, 0.10)) * 0.75);
+
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const islandGeo = buildIslandGeo();
+const island = new THREE.Mesh(islandGeo, toon(0xffffff, { vertexColors: true }));
+island.receiveShadow = true;
+island.castShadow = false;
+scene.add(island);
+
+// 贴地高度
+function groundY(x, z) {
+  const r = Math.hypot(x, z);
+  if (r >= ISLAND_R) return 0;
+  return ISLAND_TOP * Math.sqrt(Math.max(0, 1 - (r / ISLAND_R) ** 2));
+}
+
+/* ============================== 房子 ============================== */
+const houseGroup = new THREE.Group();
+houseGroup.position.y = groundY(0, 0) - 0.10;
+houseGroup.scale.setScalar(1.06);
+scene.add(houseGroup);
+
+const MAT = {
+  wall:  toon(0xfdf6ec),
+  wall2: toon(0xf2e7d8),
+  roof:  toon(0xdf7c65),
+  wood:  toon(0xc48f63),
+  woodD: toon(0x9a6b45),
+  trim:  toon(0xfffaf2),
+  brick: toon(0xd4836a),
+  stone: toon(0xdedad0)
+};
+
+const base = new THREE.Mesh(hardEdge(new THREE.BoxGeometry(3.05, 0.38, 2.62)), MAT.stone);
+base.position.y = 0.05;
+base.castShadow = true; base.receiveShadow = true;
+houseGroup.add(base);
+outline(base, 0.028, 0x3d382e);
+
+const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 2.2), MAT.wall);
+body.position.y = 1.16;
+body.castShadow = true; body.receiveShadow = true;
+houseGroup.add(body);
+outline(body, 0.062, 0x2b2540);
+
+// 屋顶（四棱锥）
+const roofGeo = hardEdge(new THREE.ConeGeometry(2.02, 1.42, 4));
+const roof = new THREE.Mesh(roofGeo, MAT.roof);
+roof.position.y = 2.16 + 0.71;
+roof.rotation.y = Math.PI / 4;
+roof.castShadow = true; roof.receiveShadow = true;
+houseGroup.add(roof);
+outline(roof, 0.066, 0x2b2540);
+
+const eave = new THREE.Mesh(new THREE.BoxGeometry(2.94, 0.1, 2.54), MAT.wall2);
+eave.position.y = 2.17;
+eave.castShadow = true;
+houseGroup.add(eave);
+outline(eave, 0.024, 0x3d382e);
+
+// 烟囱
+const chimney = new THREE.Mesh(hardEdge(new THREE.BoxGeometry(0.32, 1.2, 0.32)), MAT.brick);
+chimney.position.set(0.72, 2.92, -0.42);
+chimney.castShadow = true; chimney.receiveShadow = true;
+chimney.userData.hit = 'chimney';
+houseGroup.add(chimney);
+outline(chimney, 0.040, 0x3d2f2e);
+
+const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 0.44), MAT.woodD);
+cap.position.set(0.72, 3.54, -0.42);
+cap.castShadow = true;
+houseGroup.add(cap);
+
+// 门
+const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.38, 0.09), MAT.woodD);
+doorFrame.position.set(0, 0.86, 1.13);
+doorFrame.castShadow = true;
+houseGroup.add(doorFrame);
+outline(doorFrame, 0.026, 0x2f2520);
+
+const doorPivot = new THREE.Group();
+doorPivot.position.set(-0.35, 0.84, 1.19);
+houseGroup.add(doorPivot);
+
+const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(0.70, 1.24, 0.07), MAT.wood);
+doorPanel.position.set(0.35, 0, 0);
+doorPanel.castShadow = true; doorPanel.receiveShadow = true;
+doorPanel.userData.hit = 'door';
+doorPivot.add(doorPanel);
+outline(doorPanel, 0.024, 0x2f2520);
+
+const dLine = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.02), MAT.woodD);
+dLine.position.set(0.35, 0.36, 0.046);
+doorPivot.add(dLine);
+const dLine2 = dLine.clone();
+dLine2.position.y = -0.36;
+doorPivot.add(dLine2);
+
+const knob = new THREE.Mesh(new THREE.SphereGeometry(0.054, 14, 12), toon(0xe8c86a));
+knob.position.set(0.62, 0, 0.062);
+doorPivot.add(knob);
+
+// 台阶
+const step1 = new THREE.Mesh(hardEdge(new THREE.BoxGeometry(1.2, 0.15, 0.54)), MAT.stone);
+step1.position.set(0, 0.01, 1.42);
+step1.castShadow = true; step1.receiveShadow = true;
+houseGroup.add(step1);
+outline(step1, 0.022, 0x3d382e);
+
+// 窗
+const windowMat = new THREE.MeshBasicMaterial({ color: 0xa8d4e4 });
+const windows = [];
+
+function makeWindow(x, y, z, ry) {
+  const g = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.07), MAT.trim);
+  frame.castShadow = true;
+  g.add(frame);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.09), windowMat);
+  glass.position.z = 0.014;
+  g.add(glass);
+  const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.42, 0.11), MAT.trim);
+  m1.position.z = 0.02; g.add(m1);
+  const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.035, 0.11), MAT.trim);
+  m2.position.z = 0.02; g.add(m2);
+  g.position.set(x, y, z);
+  g.rotation.y = ry;
+  houseGroup.add(g);
+  windows.push(glass);
+}
+makeWindow(-0.9, 1.42, 1.11, 0);
+makeWindow(0.9, 1.42, 1.11, 0);
+makeWindow(-0.9, 1.42, -1.11, Math.PI);
+makeWindow(0.9, 1.42, -1.11, Math.PI);
+
+const sideWin = new THREE.Group();
+const swFrame = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.5), MAT.trim);
+sideWin.add(swFrame);
+const swGlass = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.38, 0.38), windowMat);
+swGlass.position.x = 0.014;
+sideWin.add(swGlass);
+sideWin.position.set(1.31, 1.42, 0);
+houseGroup.add(sideWin);
+windows.push(swGlass);
+
+// 窗下花箱
+const planter = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.15, 0.21), MAT.woodD);
+planter.position.set(-0.9, 1.1, 1.2);
+planter.castShadow = true;
+houseGroup.add(planter);
+
+/* ============================== 树 ============================== */
+function makeTree(scale, leafColor) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, 1.35, 8), toon(0xa5764f));
+  trunk.position.y = 0.67;
+  trunk.castShadow = true; trunk.receiveShadow = true;
+  g.add(trunk);
+  outline(trunk, 0.038, 0x2f2520);
+
+  const leafMat = toon(leafColor);
+  [[0, 1.62, 0, 0.76], [0.54, 1.28, 0.2, 0.54], [-0.5, 1.32, -0.14, 0.5], [0.1, 2.04, -0.22, 0.46]]
+    .forEach(([x, y, z, r]) => {
+      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafMat);
+      b.position.set(x, y, z);
+      b.scale.set(1, 0.88, 1);
+      b.castShadow = true; b.receiveShadow = true;
+      g.add(b);
+      outline(b, 0.042, 0x24402f);
+    });
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function placeOnGround(obj, x, z, sink = 0.08) {
+  obj.position.set(x, groundY(x, z) - sink, z);
+  scene.add(obj);
+}
+
+placeOnGround(makeTree(0.95, 0x86c98a), -3.5, -1.9, 0.12);
+placeOnGround(makeTree(0.72, 0xa6d69a), 3.7, -1.5, 0.10);
+placeOnGround(makeTree(0.55, 0x7cc48a), -2.0, 3.7, 0.10);
+
+/* ============================== 石头 / 花 / 小路 / 栅栏 ============================== */
+const rockMat = toon(0xd9d6cc);
+[[2.7, 2.9, 0.58], [-4.4, 1.3, 0.46], [4.5, 2.4, 0.38], [-3.0, -3.6, 0.5], [1.0, 4.4, 0.34]].forEach(([x, z, s]) => {
+  const r = new THREE.Mesh(hardEdge(new THREE.IcosahedronGeometry(s, 0)), rockMat);
+  r.position.set(x, groundY(x, z) - s * 0.45, z);
+  r.scale.set(1, 0.66, 1.12);
+  r.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+  r.castShadow = true; r.receiveShadow = true;
+  scene.add(r);
+  outline(r, 0.034, 0x43403a);
+});
+
+const flowerColors = [0xffb3c7, 0xfff0a8, 0xffffff, 0xffc98f, 0xd0b8f0, 0xff9fb5];
+function makeFlower(x, z, color) {
+  const g = new THREE.Group();
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.32, 5), toon(0x7fbb7f));
+  stem.position.y = 0.16;
+  g.add(stem);
+  const head = new THREE.Mesh(hardEdge(new THREE.IcosahedronGeometry(0.078, 0)), toon(color));
+  head.position.y = 0.34;
+  head.castShadow = true;
+  g.add(head);
+  g.position.set(x, groundY(x, z) - 0.03, z);
+  g.rotation.y = Math.random() * 6.28;
+  scene.add(g);
+}
+let placed = 0, guard = 0;
+while (placed < 54 && guard < 400) {
+  guard++;
+  const a = Math.random() * Math.PI * 2;
+  const r = 1.9 + Math.random() * 5.0;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  if (Math.abs(x) < 1.7 && z > 0.7) continue;
+  if (Math.hypot(x, z) > ISLAND_R - 0.5) continue;
+  makeFlower(x, z, flowerColors[placed % flowerColors.length]);
+  placed++;
+}
+
+// 小路
+for (let i = 0; i < 8; i++) {
+  const t = i / 7;
+  const z = 1.85 + t * 3.9;
+  const x = Math.sin(t * 2.4) * 0.5;
+  const s = 0.33 - t * 0.085;
+  const st = new THREE.Mesh(hardEdge(new THREE.CylinderGeometry(s, s, 0.09, 7)), toon(0xe6dac2));
+  st.position.set(x, groundY(x, z) - 0.02, z);
+  st.rotation.y = Math.random() * 3;
+  st.receiveShadow = true;
+  scene.add(st);
+}
+
+// 栅栏
+function makeFence() {
+  const g = new THREE.Group();
+  const mat = toon(0xfffaf2);
+  const postGeo = new THREE.BoxGeometry(0.085, 0.6, 0.085);
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const p = new THREE.Mesh(postGeo, mat);
+    p.position.set(i * 0.42 - 1.26, 0.3, 0);
+    p.castShadow = true;
+    g.add(p);
+  }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(n * 0.42 - 0.06, 0.07, 0.055), mat);
+  rail.position.set(0, 0.43, 0);
+  rail.castShadow = true;
+  g.add(rail);
+  const rail2 = rail.clone();
+  rail2.position.y = 0.19;
+  g.add(rail2);
+  return g;
+}
+const fence = makeFence();
+fence.position.set(0.2, groundY(0.2, -3.3) - 0.06, -3.3);
+fence.rotation.y = 0.1;
+scene.add(fence);
+
+/* ============================== 小船 ============================== */
+const boat = new THREE.Group();
+const hull = new THREE.Mesh(
+  hardEdge(new THREE.CylinderGeometry(0.44, 0.44, 1.9, 16, 1, false, 0, Math.PI)),
+  toon(0xb9835a)
+);
+hull.rotation.z = Math.PI / 2;
+hull.rotation.y = Math.PI / 2;
+hull.position.y = 0.16;
+hull.castShadow = true;
+boat.add(hull);
+
+const hullInner = new THREE.Mesh(
+  hardEdge(new THREE.CylinderGeometry(0.37, 0.37, 1.84, 16, 1, false, 0, Math.PI)),
+  toon(0xd8a878)
+);
+hullInner.rotation.z = Math.PI / 2;
+hullInner.rotation.y = Math.PI / 2;
+hullInner.position.y = 0.18;
+boat.add(hullInner);
+
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 1.6, 6), toon(0x9a6b45));
+mast.position.y = 0.95;
+mast.castShadow = true;
+boat.add(mast);
+
+const sailShape = new THREE.Shape();
+sailShape.moveTo(0, 0);
+sailShape.lineTo(0.66, -0.08);
+sailShape.lineTo(0.05, -0.78);
+sailShape.closePath();
+const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), toon(0xfff6e8, { side: THREE.DoubleSide }));
+sail.position.set(0.04, 1.68, 0);
+sail.castShadow = true;
+boat.add(sail);
+
+boat.position.set(-8.9, 0, 5.2);
+boat.rotation.y = 0.45;
+scene.add(boat);
+
+/* ============================== 云 ============================== */
+const cloudMat = toon(0xffffff);
+function makeCloud(scale) {
+  const g = new THREE.Group();
+  [[0, 0, 0, 1.0], [1.05, -0.12, 0.22, 0.72], [-0.98, -0.16, -0.18, 0.66],
+   [0.34, 0.44, -0.3, 0.6], [-0.42, 0.34, 0.26, 0.52]].forEach(([x, y, z, s]) => {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), cloudMat);
+    b.position.set(x, y, z);
+    b.scale.set(1, 0.68, 1);
+    g.add(b);
+  });
+  g.scale.setScalar(scale);
+  return g;
+}
+const clouds = [];
+for (let i = 0; i < 8; i++) {
+  const c = makeCloud(1.9 + Math.random() * 1.7);
+  const a = (i / 8) * Math.PI * 2 + Math.random() * 0.5;
+  const r = 58 + Math.random() * 52;
+  c.position.set(Math.cos(a) * r, 20 + Math.random() * 15, Math.sin(a) * r);
+  c.userData = { a, r, spd: 0.005 + Math.random() * 0.006 };
+  scene.add(c);
+  clouds.push(c);
+}
+
+/* ============================== 海鸟 ============================== */
+const birdMat = new THREE.MeshBasicMaterial({ color: 0x42425e, side: THREE.DoubleSide });
+const wingShape = new THREE.Shape();
+wingShape.moveTo(0, 0);
+wingShape.lineTo(0.52, 0.1);
+wingShape.lineTo(0.38, -0.06);
+wingShape.closePath();
+const wingGeo = new THREE.ShapeGeometry(wingShape);
+
+function makeBird() {
+  const g = new THREE.Group();
+  const L = new THREE.Mesh(wingGeo, birdMat);
+  const R = new THREE.Mesh(wingGeo, birdMat);
+  R.scale.x = -1;
+  L.rotation.x = -Math.PI / 2;
+  R.rotation.x = -Math.PI / 2;
+  g.add(L, R);
+  g.userData = { L, R, phase: Math.random() * 6.28 };
+  g.scale.setScalar(0.85);
+  return g;
+}
+const birds = [];
+for (let i = 0; i < 5; i++) {
+  const b = makeBird();
+  b.userData.ang = Math.random() * Math.PI * 2;
+  b.userData.rad = 13 + Math.random() * 13;
+  b.userData.h = 9 + Math.random() * 6;
+  b.userData.spd = 0.1 + Math.random() * 0.07;
+  scene.add(b);
+  birds.push(b);
+}
+
+/* ============================== 炊烟 ============================== */
+const SMOKE_COUNT = 96;
+const smokeGeo = new THREE.BufferGeometry();
+const sPos = new Float32Array(SMOKE_COUNT * 3);
+const sLife = new Float32Array(SMOKE_COUNT);
+const sSize = new Float32Array(SMOKE_COUNT);
+const smokeState = [];
+for (let i = 0; i < SMOKE_COUNT; i++) {
+  smokeState.push({ t: 0, speed: 0, dx: 0, dz: 0, active: false });
+}
+smokeGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+smokeGeo.setAttribute('aLife', new THREE.BufferAttribute(sLife, 1));
+smokeGeo.setAttribute('aSize', new THREE.BufferAttribute(sSize, 1));
+
+const smokeMat = new THREE.ShaderMaterial({
+  uniforms: { uColor: { value: new THREE.Color(0xf2f4f8) }, uOpacity: { value: 0.5 } },
+  transparent: true,
+  depthWrite: false,
+  vertexShader: `
+    attribute float aLife;
+    attribute float aSize;
+    varying float vLife;
+    void main(){
+      vLife = aLife;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * (330.0 / max(-mv.z, 0.1));
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform vec3 uColor;
+    uniform float uOpacity;
+    varying float vLife;
+    void main(){
+      vec2 c = gl_PointCoord - 0.5;
+      float d = length(c);
+      float a = smoothstep(0.5, 0.02, d) * vLife;
+      if(a < 0.004) discard;
+      gl_FragColor = vec4(uColor, a * uOpacity);
+    }`
+});
+const smoke = new THREE.Points(smokeGeo, smokeMat);
+smoke.frustumCulled = false;
+scene.add(smoke);
+
+let smoking = true;
+const CHIMNEY_TIP = new THREE.Vector3(0.72, 3.64, -0.42)
+  .multiplyScalar(1.06)
+  .add(new THREE.Vector3(0, houseGroup.position.y, 0));
+
+function spawnSmoke(i) {
+  const s = smokeState[i];
+  s.active = true;
+  s.t = 0;
+  s.speed = 0.55 + Math.random() * 0.5;
+  s.dx = (Math.random() - 0.5) * 0.5;
+  s.dz = (Math.random() - 0.5) * 0.5;
+  sPos[i * 3] = CHIMNEY_TIP.x + (Math.random() - 0.5) * 0.16;
+  sPos[i * 3 + 1] = CHIMNEY_TIP.y;
+  sPos[i * 3 + 2] = CHIMNEY_TIP.z + (Math.random() - 0.5) * 0.16;
+  sLife[i] = 0.001;
+  sSize[i] = 0.16;
+}
+
+function updateSmoke(dt, time) {
+  for (let i = 0; i < SMOKE_COUNT; i++) {
+    const s = smokeState[i];
+    if (!s.active) {
+      if (smoking && Math.random() < dt * 3.2) spawnSmoke(i);
+      continue;
+    }
+    s.t += dt / 5.2;
+    if (s.t >= 1) { s.active = false; sLife[i] = 0; continue; }
+    const p = s.t;
+    sPos[i * 3]     += (s.dx + Math.sin(time * 1.1 + i * 0.7) * 0.45) * dt;
+    sPos[i * 3 + 1] += s.speed * (1.0 - p * 0.55) * dt;
+    sPos[i * 3 + 2] += (s.dz + Math.cos(time * 0.9 + i * 1.1) * 0.36) * dt;
+    sLife[i] = Math.min(1, p / 0.10) * Math.pow(1 - p, 1.4);
+    sSize[i] = 0.14 + p * 1.15;
+  }
+  smokeGeo.attributes.position.needsUpdate = true;
+  smokeGeo.attributes.aLife.needsUpdate = true;
+  smokeGeo.attributes.aSize.needsUpdate = true;
+}
+
+/* ============================== 昼夜关键帧 ============================== */
+const KEYS = [
+  { t: 0.00, top: '#050a22', bot: '#0e1633', sun: '#33437f', fog: '#0e1633', sunI: 0.0,  hemiI: 0.10, exp: 0.90 },
+  { t: 0.17, top: '#0d1438', bot: '#2b2a54', sun: '#61528f', fog: '#232048', sunI: 0.04, hemiI: 0.12, exp: 0.92 },
+  { t: 0.235,top: '#36468a', bot: '#c26f52', sun: '#ff8546', fog: '#9c6659', sunI: 0.85, hemiI: 0.56, exp: 1.03 },
+  { t: 0.275,top: '#5f90c8', bot: '#efae83', sun: '#ffb375', fog: '#d0a189', sunI: 1.75, hemiI: 0.70, exp: 1.02 },
+  { t: 0.34, top: '#62b0e2', bot: '#b6dff2', sun: '#fff0d4', fog: '#b6dff2', sunI: 2.15, hemiI: 0.56, exp: 0.95 },
+  { t: 0.50, top: '#3693d4', bot: '#9dd6ee', sun: '#fffaf0', fog: '#9dd6ee', sunI: 2.45, hemiI: 0.58, exp: 0.94 },
+  { t: 0.65, top: '#4fa2da', bot: '#f0dcbe', sun: '#fff2d0', fog: '#ead8bc', sunI: 2.10, hemiI: 0.56, exp: 0.95 },
+  { t: 0.715,top: '#6c84c2', bot: '#f2a374', sun: '#ffab60', fog: '#d9a17e', sunI: 1.85, hemiI: 0.72, exp: 1.03 },
+  { t: 0.765,top: '#445392', bot: '#ee7a5a', sun: '#ff7448', fog: '#bd7260', sunI: 1.15, hemiI: 0.64, exp: 1.05 },
+  { t: 0.82, top: '#1e2456', bot: '#6d4869', sun: '#965a84', fog: '#4a3a5c', sunI: 0.13, hemiI: 0.29, exp: 0.94 },
+  { t: 0.90, top: '#0a1030', bot: '#151d44', sun: '#38478a', fog: '#151d44', sunI: 0.0,  hemiI: 0.11, exp: 0.91 },
+  { t: 1.00, top: '#050a22', bot: '#0e1633', sun: '#33437f', fog: '#0e1633', sunI: 0.0,  hemiI: 0.10, exp: 0.90 }
+];
+
+const _cA = new THREE.Color(), _cB = new THREE.Color();
+const tmpTop = new THREE.Color(), tmpBot = new THREE.Color(), tmpSun = new THREE.Color(), tmpFog = new THREE.Color();
+
+function sampleSky(t) {
+  let i = 0;
+  while (i < KEYS.length - 2 && t > KEYS[i + 1].t) i++;
+  const a = KEYS[i], b = KEYS[i + 1];
+  let f = (t - a.t) / Math.max(1e-5, b.t - a.t);
+  f = Math.min(1, Math.max(0, f));
+  f = f * f * (3 - 2 * f);
+  tmpTop.set(a.top).lerp(_cA.set(b.top), f);
+  tmpBot.set(a.bot).lerp(_cA.set(b.bot), f);
+  tmpSun.set(a.sun).lerp(_cA.set(b.sun), f);
+  tmpFog.set(a.fog).lerp(_cA.set(b.fog), f);
+  return {
+    top: tmpTop, bot: tmpBot, sun: tmpSun, fog: tmpFog,
+    sunI: THREE.MathUtils.lerp(a.sunI, b.sunI, f),
+    hemiI: THREE.MathUtils.lerp(a.hemiI, b.hemiI, f),
+    exp: THREE.MathUtils.lerp(a.exp, b.exp, f)
+  };
+}
+
+/* ============================== 后处理 ============================== */
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+composer.setSize(window.innerWidth, window.innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight), 0.58, 0.7, 0.82
+);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ============================== 状态 ============================== */
+const CYCLE = 100;
+let dayT = 0.40;
+let elapsed = 0;
+let doorOpen = false;
+let smokingOn = true;
+
+const sunDir = new THREE.Vector3();
+const seaNight = { deep: new THREE.Color('#0a2038'), shallow: new THREE.Color('#12384f') };
+const seaDay   = { deep: new THREE.Color('#14688f'), shallow: new THREE.Color('#5fc8bd') };
+const seaGold  = { deep: new THREE.Color('#2a4a74'), shallow: new THREE.Color('#d4826f') };
+const _seaDeep = new THREE.Color(), _seaShallow = new THREE.Color();
+
+function updateWorld(dt) {
+  elapsed += dt;
+  dayT = (dayT + dt / CYCLE) % 1;
+
+  const ang = (dayT - 0.25) * Math.PI * 2;
+  const sunYRaw = Math.sin(ang);
+  const zc = THREE.MathUtils.lerp(-0.62, 0.78, THREE.MathUtils.smoothstep(sunYRaw, 0.12, 0.72));
+  sunDir.set(Math.cos(ang), sunYRaw, zc).normalize();
+  const sunY = sunDir.y;
+
+  const S = sampleSky(dayT);
+
+  skyUniforms.uTop.value.copy(S.top);
+  skyUniforms.uBottom.value.copy(S.bot);
+  skyUniforms.uSunColor.value.copy(S.sun);
+  skyUniforms.uSunDir.value.copy(sunDir);
+  skyUniforms.uSunUp.value = THREE.MathUtils.smoothstep(sunY, -0.12, 0.10);
+  skyUniforms.uNight.value = 1.0 - THREE.MathUtils.smoothstep(sunY, -0.18, 0.06);
+  skyUniforms.uTime.value = elapsed;
+
+  scene.fog.color.copy(S.fog);
+
+  sunLight.position.copy(sunDir).multiplyScalar(48);
+  sunLight.target.position.set(0, 1.5, 0);
+  sunLight.color.copy(S.sun);
+  sunLight.intensity = S.sunI;
+  sunLight.shadow.intensity = THREE.MathUtils.smoothstep(sunY, 0.13, 0.42);
+
+  moonLight.position.copy(sunDir).multiplyScalar(-48);
+  moonLight.target.position.set(0, 1.5, 0);
+  moonLight.intensity = Math.max(0, -sunY) * 0.8;
+
+  hemi.intensity = S.hemiI;
+  hemi.color.copy(S.bot).lerp(_cA.set('#cfe6ff'), 0.3);
+  const nightF = 1.0 - THREE.MathUtils.smoothstep(sunY, -0.10, 0.12);
+  hemi.groundColor.copy(_cB.set('#8d9a6c').lerp(_cA.set('#28364f'), nightF));
+
+  renderer.toneMappingExposure = S.exp;
+
+  const dayW = THREE.MathUtils.smoothstep(sunY, -0.02, 0.32);
+  const goldW = Math.exp(-Math.pow(sunY / 0.16, 2)) * THREE.MathUtils.smoothstep(sunY, -0.12, 0.05);
+  _seaDeep.copy(seaNight.deep).lerp(seaDay.deep, dayW);
+  _seaShallow.copy(seaNight.shallow).lerp(seaDay.shallow, dayW);
+  _seaDeep.lerp(seaGold.deep, goldW * 0.55);
+  _seaShallow.lerp(seaGold.shallow, goldW * 0.62);
+
+  oceanUniforms.uTime.value = elapsed;
+  oceanUniforms.uCamPos.value.copy(camera.position);
+  oceanUniforms.uSunDir.value.copy(sunDir);
+  oceanUniforms.uSunColor.value.copy(S.sun);
+  oceanUniforms.uSkyColor.value.copy(S.bot);
+  oceanUniforms.uHorizon.value.copy(S.fog);
+  oceanUniforms.uDeepColor.value.copy(_seaDeep);
+  oceanUniforms.uShallowColor.value.copy(_seaShallow);
+  oceanUniforms.uSunUp.value = THREE.MathUtils.smoothstep(sunY, -0.10, 0.12);
+
+  // 窗灯
+  const winCol = _cA.set('#a8d4e4').lerp(_cB.set('#ffc05e'), nightF);
+  winCol.multiplyScalar(1 + nightF * 1.7);
+  windows.forEach(w => w.material.color.copy(winCol));
+
+  // 云
+  cloudMat.color.copy(_cA.set('#ffffff').lerp(_cB.set('#94a2c8'), nightF * 0.55));
+  cloudMat.emissive.copy(S.sun).multiplyScalar(0.12 + nightF * 0.04);
+
+  clouds.forEach(c => {
+    c.userData.a += c.userData.spd * dt;
+    c.position.x = Math.cos(c.userData.a) * c.userData.r;
+    c.position.z = Math.sin(c.userData.a) * c.userData.r;
+  });
+
+  birds.forEach(b => {
+    b.userData.ang += b.userData.spd * dt;
+    const a = b.userData.ang, r = b.userData.rad;
+    b.position.set(Math.cos(a) * r, b.userData.h + Math.sin(elapsed * 0.6 + b.userData.phase) * 0.9, Math.sin(a) * r);
+    b.rotation.y = -a + Math.PI / 2;
+    const flap = Math.sin(elapsed * 7.5 + b.userData.phase) * 0.55;
+    b.userData.L.rotation.z = flap;
+    b.userData.R.rotation.z = -flap;
+  });
+
+  // 船随波
+  const bx = boat.position.x, bz = boat.position.z;
+  const bh = Math.sin(bx * 0.315 + elapsed * 1.02) * 0.34
+           + Math.sin(bz * 0.262 - elapsed * 0.87) * 0.28
+           + Math.sin((bx + bz) * 0.186 + elapsed * 1.41) * 0.19;
+  boat.position.y = bh * 0.9 - 0.02;
+  boat.rotation.z = Math.sin(elapsed * 1.2) * 0.05;
+  boat.rotation.x = Math.cos(elapsed * 0.95) * 0.038;
+
+  updateSmoke(dt, elapsed);
+  smokeMat.uniforms.uColor.value.copy(_cA.set('#eef2fa').lerp(_cB.set('#5a6484'), nightF * 0.85)).lerp(S.sun, 0.22 * (1.0 - nightF));
+
+  const targetRot = doorOpen ? -Math.PI * 0.62 : 0;
+  doorPivot.rotation.y += (targetRot - doorPivot.rotation.y) * Math.min(1, dt * 5.5);
+
+  updateClock();
+}
+
+/* ============================== 交互 ============================== */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const hitTargets = [doorPanel, chimney];
+
+function setPointer(e) {
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+}
+function pick() {
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(hitTargets, false);
+  return hits.length ? hits[0].object.userData.hit : null;
+}
+
+let downX = 0, downY = 0, dragging = false;
+let idleTimer = null;
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  downX = e.clientX; downY = e.clientY;
+  dragging = true;
+  document.body.classList.add('dragging');
+  controls.autoRotate = false;
+  clearTimeout(idleTimer);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  setPointer(e);
+  if (!dragging) document.body.classList.toggle('pointing', !!pick());
+});
+window.addEventListener('pointerup', e => {
+  if (!dragging) return;
+  dragging = false;
+  document.body.classList.remove('dragging');
+  const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+  if (dist < 6) {
+    setPointer(e);
+    const hit = pick();
+    if (hit === 'door') { doorOpen = !doorOpen; flashHint('door'); }
+    else if (hit === 'chimney') { smoking = !smoking; flashHint('smoke'); }
+  }
+  idleTimer = setTimeout(() => { controls.autoRotate = true; }, 9000);
+});
+idleTimer = setTimeout(() => { controls.autoRotate = true; }, 12000);
+
+const hintMap = { door: 2, smoke: 3 };
+const hintEls = document.querySelectorAll('.hint span');
+function flashHint(key) {
+  const el = hintEls[hintMap[key]];
+  if (!el) return;
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 460);
+}
+
+const slider = document.getElementById('timeSlider');
+const clockEl = document.getElementById('clock');
+let sliderActive = false, sliderTimer = null;
+slider.addEventListener('input', () => {
+  dayT = parseFloat(slider.value);
+  sliderActive = true;
+  clearTimeout(sliderTimer);
+  sliderTimer = setTimeout(() => { sliderActive = false; }, 500);
+});
+
+function updateClock() {
+  const totalMin = dayT * 24 * 60;
+  const h = Math.floor(totalMin / 60) % 24;
+  const m = Math.floor(totalMin % 60);
+  clockEl.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  if (!sliderActive) slider.value = dayT.toFixed(4);
+}
+
+/* ============================== 尺寸 ============================== */
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloom.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+
+/* ============================== 调试接口 ============================== */
+let started = false;
+window.__island = {
+  setT(v) { dayT = v; },
+  door(v) { doorOpen = v; },
+  smoke(v) { smoking = v; },
+  cam(x, y, z) { camera.position.set(x, y, z); controls.update(); },
+  scene, renderer, camera, houseGroup,
+  pause(v) { paused = v; },
+  ready: () => started
+};
+
+/* ============================== 主循环 ============================== */
+const clock = new THREE.Clock();
+let paused = false;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt0 = Math.min(clock.getDelta(), 0.05);
+  const dt = paused ? 0 : dt0;
+  updateWorld(dt);
+  controls.update();
+  sky.position.copy(camera.position);
+  composer.render();
+  if (!started) {
+    started = true;
+    document.getElementById('loading').classList.add('hide');
+  }
+}
+animate();
+</script>
+</body>
+</html>

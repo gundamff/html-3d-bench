@@ -1,0 +1,21 @@
+{
+  "model": "minimax-m4",
+  "vendor": "MiniMax",
+  "agent": "none (raw API)",
+  "agentVersion": "opencode.ai/zen/go/v1",
+  "date": "2026-12-04",
+  "prompt": "v1-island-cabin (降复杂度变体：只保留 5 项需求)",
+  "params": {
+    "maxTokens": 16000,
+    "temperature": 0.6,
+    "reasoningEffort": "low"
+  },
+  "success": true,
+  "durationSec": 10.7,
+  "usage": {
+    "completionTokens": 1343,
+    "reasoningTokens": 193
+  },
+  "failureReason": null,
+  "notes": "5 项需求时表现正常，推理仅 193 token。仅实现场景骨架，无交互与特效。"
+}
