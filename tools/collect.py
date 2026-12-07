@@ -280,50 +280,70 @@ def write_summary(runs: list[dict], dry: bool) -> None:
 
 
 def write_leaderboard(runs: list[dict], dry: bool) -> None:
-    ranked = [m for m in runs if m["verdict_final"] in ("success", "partial")]
-    ranked.sort(key=lambda m: (
-        -((m.get("quality") or {}).get("requirementsDone") or 0),
-        (m.get("timing") or {}).get("wallClockSec") or 9e9,
-    ))
+    """One table per prompt. Different prompts are not comparable."""
+
+    def fmt(v, nd=2):
+        return "—" if v is None else (f"{v:.{nd}f}" if isinstance(v, float) else str(v))
+
+    groups: dict[str, list[dict]] = {}
+    for m in runs:
+        if m["verdict_final"] not in ("success", "partial"):
+            continue
+        groups.setdefault(str(m.get("prompt") or "unknown"), []).append(m)
 
     lines = [
         "# 排行榜",
         "",
         "由 `tools/collect.py` 生成，请勿手改。",
         "",
-        "只有 `verdict` 为 `success` / `partial` 的样本进入排行；"
-        "`invalid`（提示词或参数未记录）与 `failed` 不参与比较。",
+        "**按提示词分组**。不同提示词要求的场景与参数不同，跨组数据不可比较。",
         "",
-        "| # | 模型 | Agent | 需求 | 墙钟(秒) | 产出字节 | 可见占比 | 冗余占比 | 自包含 |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "组内只收 `verdict` 为 `success` / `partial` 的样本；"
+        "`invalid`（提示词或参数未记录）与 `failed` 不参与。",
     ]
-    for i, m in enumerate(ranked, 1):
-        d = m["derived"]
-        q = m.get("quality") or {}
-        t = m.get("timing") or {}
-        o = m.get("output") or {}
 
-        def fmt(v, nd=2):
-            return "—" if v is None else (f"{v:.{nd}f}" if isinstance(v, float) else str(v))
+    if not groups:
+        lines += ["", "（当前没有可排行的样本）"]
 
-        lines.append(
-            f"| {i} | {m['model']} | {m['agent']} "
-            f"| {fmt(q.get('requirementsDone'))}/{fmt(q.get('requirementsTotal'))} "
-            f"| {fmt(t.get('wallClockSec'), 1)} "
-            f"| {fmt(o.get('bytes'))} "
-            f"| {fmt(d.get('visibleTokenRatio'))} "
-            f"| {fmt(d.get('overheadRatio'))} "
-            f"| {'是' if d.get('selfContained') else ('否' if d.get('selfContained') is False else '—')} |"
-        )
+    for prompt_name in sorted(groups):
+        members = groups[prompt_name]
+        members.sort(key=lambda m: (
+            -((m.get("quality") or {}).get("requirementsDone") or 0),
+            (m.get("timing") or {}).get("wallClockSec") or 9e9,
+        ))
+        lines += [
+            "",
+            f"## {prompt_name}",
+            "",
+            "| # | 模型 | Agent | 需求 | 墙钟(秒) | 产出字节 | 可见占比 | 冗余占比 | 自包含 |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+        for i, m in enumerate(members, 1):
+            d = m["derived"]
+            q = m.get("quality") or {}
+            t = m.get("timing") or {}
+            o = m.get("output") or {}
+            lines.append(
+                f"| {i} | {m['model']} | {m['agent']} "
+                f"| {fmt(q.get('requirementsDone'))}/{fmt(q.get('requirementsTotal'))} "
+                f"| {fmt(t.get('wallClockSec'), 1)} "
+                f"| {fmt(o.get('bytes'))} "
+                f"| {fmt(d.get('visibleTokenRatio'))} "
+                f"| {fmt(d.get('overheadRatio'))} "
+                f"| {'是' if d.get('selfContained') else ('否' if d.get('selfContained') is False else '—')} |"
+            )
 
     excluded = [m for m in runs if m["verdict_final"] in ("invalid", "failed")]
     if excluded:
         lines += ["", "## 未参与排行", "",
-                  "| 样本 | 结论 | 原因 |", "|---|---|---|"]
+                  "| 样本 | 提示词 | 结论 | 原因 |", "|---|---|---|---|"]
         for m in excluded:
             reason = m.get("failureReason") or m.get("notes") or "—"
             reason = str(reason).replace("|", "/")[:80]
-            lines.append(f"| {m['_run_id']} | {m['verdict_final']} | {reason} |")
+            lines.append(
+                f"| {m['_run_id']} | {m.get('prompt') or '—'} "
+                f"| {m['verdict_final']} | {reason} |"
+            )
 
     if dry:
         print(f"[dry-run] would write {len(lines)} lines to {OUT_MD}")

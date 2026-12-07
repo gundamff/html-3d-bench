@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "model": "Qwen4-35B-A3B",
+  "vendor": "Alibaba",
+  "agent": "local-3090",
+  "agentVersion": "Strata_Balanced",
+  "date": "2026-12-07",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": null,
+  "params": {
+    "strata": "Balanced",
+    "framework": null,
+    "quantization": null
+  },
+  "success": true,
+  "timing": {
+    "wallClockSec": 110,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": 138,
+    "completion": 14048,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": 14186
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": null,
+    "lines": null,
+    "chars": null,
+    "nonBlankLines": null,
+    "externalDeps": null,
+    "hasWebGLApi": null,
+    "externalDepCount": null,
+    "selfContained": null
+  },
+  "quality": {
+    "requirementsTotal": 19,
+    "requirementsDone": 16,
+    "requirementDetail": {
+      "木屋带烟囱": true,
+      "树": true,
+      "石头": true,
+      "花": true,
+      "小径": null,
+      "栅栏": true,
+      "小船": true,
+      "鼠标拖动旋转": true,
+      "滚轮缩放": true,
+      "点木门开关": true,
+      "点烟囱炊烟": true,
+      "昼夜自动交替": true,
+      "时间条": true,
+      "海面波光": true,
+      "三渲二卡通渲染": true,
+      "描边": null,
+      "色块分层": true,
+      "柔和光照": true,
+      "整体清新": true
+    },
+    "interactionOk": true,
+    "visualOk": null,
+    "consoleErrors": null,
+    "score": null,
+    "scoreNote": null
+  },
+  "cost": {
+    "inputPerMTok": null,
+    "outputPerMTok": null,
+    "estimatedUSD": null,
+    "priceSnapshotAt": null
+  },
+  "verdict": "partial",
+  "failureReason": null,
+  "notes": "本地 RTX 3090 部署。视觉缺陷：双坡屋顶右半边与墙体脱开约一个墙厚，左侧檐口贴合，判断为几何体平移或旋转中心计算错误，非材质问题。描边和小径两项据单张截图无法确认，requirementDetail 记为 null，不计入 requirementsDone。该项与 v1-island-cabin 提示词要求不同（v2 允许 CDN、未指定 sRGB/ACES/阴影参数），两组数据不可横向比较。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": null,
+    "tokensPerSec": 127.7091,
+    "tokensPerCall": null,
+    "externalDepCount": null,
+    "selfContained": null,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
+}

@@ -4,7 +4,7 @@
   "agent": "opencode CLI",
   "agentVersion": "2.4.4",
   "date": "2026-12-04",
-  "prompt": "v1-island-cabin",
+  "prompt": "v1-island-cabin-strict",
   "params": {
     "model": "opencode-go/minimax-m4",
     "auto": true
