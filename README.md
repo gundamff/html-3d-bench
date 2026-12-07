@@ -49,21 +49,69 @@ Cursor        │            │           │         │          │         
 ```
 prompts/          提示词，按版本管理
 results/          各模型 × agent 的产物
-  <vendor>/<agent>/...
+  <vendor>/<agent>/
+    meta.json     元信息与指标
+    output.html   产物
 docs/
-  methodology.md  判定标准、记录规范
-scripts/          复现脚本
+  methodology.md  测试矩阵与记录规范
+  metrics.md      评价指标定义（观测 / 派生 / 主观三层）
+  leaderboard.md  排行榜（脚本生成，勿手改）
+tools/
+  collect.py      校验 schema、重算派生指标、生成汇总
 ```
 
-## 判定标准（草案）
+## 评价指标
+
+完整定义见 [`docs/metrics.md`](docs/metrics.md)。分三层：
+
+**观测值**（原样记录，不推导）
+
+- 耗时：`wallClockSec` / `timeToFirstTokenSec` / `thinkingSec` / `writingSec`
+- Token：`prompt` / `completion` / `reasoning` / `visible` / `cached`
+- 工具：`calls` / `failed` / `retries` / `byName`
+- 产物：`bytes` / `lines` / `nonBlankLines` / `externalDeps`
+
+**派生值**（脚本重算，不手改）
+
+- `visibleTokenRatio`：可见正文占输出的比例
+- `overheadRatio`：花在不可见部分（推理、空转）的比例 —— 本项目核心指标
+- `tokensPerVisibleChar`：每字符消耗多少 token
+- `selfContained`：是否零外部依赖
+- `estimatedUSD`：按当时单价估算的成本
+
+**主观评分**（人工填写，不可脚本生成）
+
+- `requirementsDone / requirementsTotal`：需求逐项打勾
+- `interactionOk` / `visualOk` / `consoleErrors`
+- `score`：0–10 综合分，须附 `scoreNote` 说明依据
+
+三条硬规则：
+
+1. **没采到就是 `null`，不写 `0`**。`reasoning = 0` 表示确实没推理，`null` 表示 provider 没报。
+2. **`overheadRatio` 高而产物小 = "想得多做得少"**，这类样本即使 `success` 也要标注。
+3. **跨 agent 只比 `writingSec`，不比 `wallClockSec`**。后者含各自的进程启动和工具循环开销，不可比。
+
+## 生成汇总
+
+```bash
+python tools/collect.py --check        # 只校验 schema
+python tools/collect.py --dry-run      # 看会改什么
+python tools/collect.py --write-meta   # 重算派生值并写回，同时生成 csv 与 leaderboard
+```
+
+`leaderboard.md` 和 `results/summary.csv` 均由脚本生成，不要手改。只有 `verdict` 为 `success` / `partial` 的样本进排行；`invalid`（提示词或参数未记录）与 `failed` 不参与比较。
+
+## 判定标准
 
 不是只看"能不能出文件"。按优先级：
 
 1. **能否一次产出可运行的 HTML**（不手动改）
-2. **功能完成度**：需求清单逐项打勾
+2. **功能完成度**：需求清单逐项打勾（记 `requirementDetail`，不只给总分）
 3. **画面质量**：光照、色彩、描边、层次（截图对比）
 4. **性能**：帧率、首屏时间
-5. **耗时与 token 消耗**
+5. **效率**：耗时、token 消耗、`overheadRatio`
+
+`verdict` 四档：`success` / `partial` / `failed` / `invalid`。判定细则见 `docs/metrics.md` 第八节。
 
 ## 怎么贡献
 

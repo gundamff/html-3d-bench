@@ -11,12 +11,61 @@
     "reasoningEffort": "low"
   },
   "success": false,
-  "durationSec": 233.7,
-  "usage": {
-    "promptTokens": 573,
-    "completionTokens": 24000,
-    "reasoningTokens": 24000
-  },
   "failureReason": "推理吃满全部预算，finish_reason=length，正文 0 字符",
-  "notes": "同一提示词在 max_tokens 16000 / 24000 / 40000 三档下推理均 100% 吃满，正文均为 0 字"
+  "notes": "同一提示词在 max_tokens 16000 / 24000 / 40000 三档下推理均 100% 吃满，正文均为 0 字",
+  "promptHash": "9616367934861f7e",
+  "schemaVersion": 2,
+  "timing": {
+    "wallClockSec": 233.7,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": 573,
+    "completion": 24000,
+    "reasoning": 24000,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 0,
+    "lines": 1,
+    "chars": 0,
+    "nonBlankLines": 0,
+    "externalDeps": [],
+    "hasWebGLApi": false,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {},
+  "cost": {},
+  "verdict": "failed",
+  "attempt": 1,
+  "coldStart": null,
+  "derived": {
+    "visible": 0,
+    "visibleTokenRatio": 0.0,
+    "reasoningTokenRatio": 1.0,
+    "overheadRatio": 1.0,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": 0.0,
+    "tokensPerSec": 102.6958,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
 }

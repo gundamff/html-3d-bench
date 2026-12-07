@@ -10,8 +10,61 @@
     "auto": true
   },
   "success": false,
-  "durationSec": 1800,
-  "usage": null,
   "failureReason": "运行 30 分钟无输出，会话文件为空的 JSON 数组 []",
-  "notes": "同一 CLI 下简单任务（'只回复两个字：可用'）7 秒正常返回，复杂任务卡死"
+  "notes": "同一 CLI 下简单任务（'只回复两个字：可用'）7 秒正常返回，复杂任务卡死",
+  "promptHash": "9616367934861f7e",
+  "schemaVersion": 2,
+  "timing": {
+    "wallClockSec": 1800,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": null,
+    "lines": null,
+    "chars": null,
+    "nonBlankLines": null,
+    "externalDeps": null,
+    "hasWebGLApi": null,
+    "externalDepCount": null,
+    "selfContained": null
+  },
+  "quality": {},
+  "cost": {},
+  "verdict": "failed",
+  "attempt": 1,
+  "coldStart": null,
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": null,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": null,
+    "selfContained": null,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
 }

@@ -32,29 +32,64 @@
 
 ### meta.json
 
+结构定义见 [`metrics.md`](metrics.md)，字段含义、单位、缺失语义都在那里。最简可用示例：
+
 ```json
 {
+  "schemaVersion": 2,
   "model": "minimax-m4",
   "vendor": "MiniMax",
   "agent": "opencode-cli",
   "agentVersion": "2.4.4",
   "date": "2026-12-04",
   "prompt": "v1-island-cabin",
+  "promptHash": "9616367934861f7e",
+  "attempt": 1,
+  "coldStart": false,
   "params": {
     "maxTokens": 24000,
     "temperature": 0.7,
     "reasoningEffort": "low"
   },
   "success": false,
-  "durationSec": 1800,
-  "usage": {
-    "promptTokens": 573,
-    "completionTokens": 24000,
-    "reasoningTokens": 24000
+  "timing": {
+    "wallClockSec": 1800,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": 1800
   },
+  "tokens": {
+    "prompt": 573,
+    "completion": 24000,
+    "reasoning": 24000,
+    "visible": 0,
+    "cached": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null
+  },
+  "output": {},
+  "quality": {},
+  "cost": {},
   "failureReason": "推理吃满全部预算，finish_reason=length，正文 0 字符",
   "notes": "session 文件为空数组，未处理任何消息"
 }
+```
+
+三条必守规则：
+
+1. **`null` 不等于 `0`**。没采到写 `null`，确实为零才写 `0`。
+2. **`output` 留空对象自动填充**。`tools/collect.py` 会扫描 `output.html` 补 `bytes` / `lines` / `nonBlankLines` / `externalDeps` / `hasWebGLApi`。
+3. **`quality` 不自动生成**。需求逐项打勾和评分必须人工填，脚本只读不算。
+
+`promptHash` 用提示词文件的 sha256 前 16 位：
+
+```bash
+python -c "import hashlib;print(hashlib.sha256(open('prompts/v1-island-cabin.md','rb').read()).hexdigest()[:16])"
 ```
 
 ### output.html

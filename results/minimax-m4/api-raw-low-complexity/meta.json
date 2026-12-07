@@ -11,11 +11,61 @@
     "reasoningEffort": "low"
   },
   "success": true,
-  "durationSec": 10.7,
-  "usage": {
-    "completionTokens": 1343,
-    "reasoningTokens": 193
-  },
   "failureReason": null,
-  "notes": "5 项需求时表现正常，推理仅 193 token。仅实现场景骨架，无交互与特效。"
+  "notes": "5 项需求时表现正常，推理仅 193 token。仅实现场景骨架，无交互与特效。 提示词为降复杂度变体（5 项需求），原文未存档，promptHash 无法计算，不参与与完整版的同条件对比。",
+  "promptHash": null,
+  "schemaVersion": 2,
+  "timing": {
+    "wallClockSec": 10.7,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "completion": 1343,
+    "reasoning": 193,
+    "prompt": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 3934,
+    "lines": 142,
+    "chars": 3904,
+    "nonBlankLines": 116,
+    "externalDeps": [],
+    "hasWebGLApi": true,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {},
+  "cost": {},
+  "verdict": "partial",
+  "attempt": 1,
+  "coldStart": null,
+  "derived": {
+    "visible": 1150,
+    "visibleTokenRatio": 0.8563,
+    "reasoningTokenRatio": 0.1437,
+    "overheadRatio": 0.1437,
+    "tokensPerVisibleChar": 0.344,
+    "outputBytesPerSec": 367.6636,
+    "tokensPerSec": 125.514,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
 }

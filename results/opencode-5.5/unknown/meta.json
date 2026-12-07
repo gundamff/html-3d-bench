@@ -7,8 +7,60 @@
   "prompt": "非本项目提示词（历史产物）",
   "params": {},
   "success": null,
-  "durationSec": null,
-  "usage": null,
   "failureReason": null,
-  "notes": "11-12 采集的基线素材，场景与提示词均未记录，不能用于对照"
+  "notes": "11-12 采集的基线素材，场景与提示词均未记录，不能用于对照",
+  "schemaVersion": 2,
+  "timing": {
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 56495,
+    "lines": 1021,
+    "chars": 55945,
+    "nonBlankLines": 909,
+    "externalDeps": [],
+    "hasWebGLApi": true,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {},
+  "cost": {},
+  "verdict": "invalid",
+  "promptHash": null,
+  "attempt": 1,
+  "coldStart": null,
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": null,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
 }
