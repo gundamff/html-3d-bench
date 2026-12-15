@@ -44,6 +44,27 @@ Cursor        │            │           │         │          │         
 | 豆包 | `doubao.html` 32.4 KB | 场景未知（非本提示词） |
 | 未记录 | `island-house.html` 44.5 KB | 11-12 产出，模型来源不明 |
 
+## 结果截图
+
+主测试 `v1-island-cabin` 可排行样本（1280×720，无头浏览器默认视角）：
+
+| 模型 · Agent | 截图 |
+|---|---|
+| Qwen4-35B-A3B · api-raw（19/19，19 KB，172s） | <img src="results/qwen4-35b/api-raw/screenshot.png" width="480"> |
+| deepseek-v4.1-flash-1214 · opencode-cli（149 KB） | <img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480"> |
+| glm-5.3-flash · opencode-cli（36 KB） | <img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480"> |
+| kimi-k3 · opencode-cli（35 KB） | <img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480"> |
+| qwen3.8-flash · opencode-cli（42 KB） | <img src="results/qwen3.8-flash/opencode-cli-2.4.4/screenshot.png" width="480"> |
+
+历史基线（非本提示词，仅留档）：
+
+| 样本 | 截图 |
+|---|---|
+| opencode-5.5 | <img src="results/opencode-5.5/unknown/screenshot.png" width="480"> |
+| doubao | <img src="results/doubao/unknown/screenshot.png" width="480"> |
+| unknown | <img src="results/unknown/unknown/screenshot.png" width="480"> |
+| minimax-m4 · api-raw-low-complexity | <img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480"> |
+
 ## 提示词版本
 
 `prompts/` 下两个版本，**不可混用比较**：
