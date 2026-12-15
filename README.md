@@ -40,7 +40,7 @@ Cursor        │            │           │         │          │         
 | MiniMax M4 · 裸 API（降复杂度） | `island-分段.html` 3.8 KB | 5 项需求时正常，推理仅 193 token |
 | MiniMax M4 · opencode CLI 2.4.4 | ❌ 无输出 | 跑 30 分钟后会话仍为空 |
 | MiniMax M4 · WorkBuddy | `island-cabin.html` | 第三方产出，未拿到完整复现条件 |
-| Opus 5.5 | `opus55.html` 55 KB | 场景未知（非本提示词） |
+| Claude Opus 5.5 · Cursor | `results/opus-5.5/cursor/output.html` 56.5 KB | 11-12 采集，提示词未记录（非本提示词）；作者认为视觉最好的一版 |
 | 豆包 | `doubao.html` 32.4 KB | 场景未知（非本提示词） |
 | 未记录 | `island-house.html` 44.5 KB | 11-12 产出，模型来源不明 |
 
@@ -60,7 +60,7 @@ Cursor        │            │           │         │          │         
 
 | 样本 | 截图 |
 |---|---|
-| opencode-5.5 | <img src="results/opencode-5.5/unknown/screenshot.png" width="480"> |
+| Claude Opus 5.5 · Cursor | <img src="results/opus-5.5/cursor/screenshot.png" width="480"> |
 | doubao | <img src="results/doubao/unknown/screenshot.png" width="480"> |
 | unknown | <img src="results/unknown/unknown/screenshot.png" width="480"> |
 | minimax-m4 · api-raw-low-complexity | <img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480"> |

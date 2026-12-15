@@ -140,7 +140,7 @@
 | `failed` | 产物无法加载，或没有产出 |
 | `invalid` | 采集条件不完整（提示词不同、参数未记录等），**不参与排行** |
 
-`invalid` 是给历史素材用的。`results/doubao/unknown`、`results/opencode-5.5/unknown`、`results/unknown/unknown` 三条都属于这一类：提示词与参数均未记录，只能作为基线留存，任何排行榜都必须排除它们。
+`invalid` 是给历史素材用的。`results/doubao/unknown`、`results/opus-5.5/cursor`、`results/unknown/unknown` 三条都属于这一类：提示词与参数均未记录，只能作为基线留存，任何排行榜都必须排除它们。
 
 ---
 
