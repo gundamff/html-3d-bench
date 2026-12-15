@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "model": "Qwen4-35B-A3B",
+  "vendor": "Alibaba",
+  "agent": "api-raw",
+  "agentVersion": null,
+  "date": "2026-12-15",
+  "startedAt": "2026-12-15T15:03:47+08:00",
+  "endedAt": "2026-12-15T15:06:39+08:00",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": false,
+  "params": {
+    "maxTokens": 32000,
+    "temperature": 0.7,
+    "reasoningEffort": null,
+    "stream": true
+  },
+  "success": true,
+  "timing": {
+    "wallClockSec": 172.031,
+    "queueSec": 0.348,
+    "timeToFirstTokenSec": 102.201,
+    "thinkingSec": 101.84,
+    "writingSec": 69.83,
+    "timeoutSec": 600
+  },
+  "tokens": {
+    "prompt": 138,
+    "completion": 18407,
+    "reasoning": null,
+    "visible": null,
+    "cached": 13,
+    "total": 18545
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 19384,
+    "lines": 436,
+    "chars": 18425,
+    "nonBlankLines": 364,
+    "externalDeps": [
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    ],
+    "hasWebGLApi": true,
+    "externalDepCount": 1,
+    "selfContained": false
+  },
+  "quality": {
+    "requirementsTotal": 19,
+    "requirementsDone": 19,
+    "requirementDetail": {
+      "木屋带烟囱": true,
+      "树": true,
+      "石头": true,
+      "花": true,
+      "小径": true,
+      "栅栏": true,
+      "小船": true,
+      "鼠标拖动旋转": true,
+      "滚轮缩放": true,
+      "点木门开关": true,
+      "点烟囱炊烟": true,
+      "昼夜自动交替": true,
+      "时间条": true,
+      "海面波光": true,
+      "三渲二卡通渲染": true,
+      "描边": true,
+      "色块分层": true,
+      "柔和光照": true,
+      "整体清新": true
+    },
+    "interactionOk": true,
+    "visualOk": false,
+    "consoleErrors": 0,
+    "score": 6.5,
+    "scoreNote": "评分者：WorkBuddy 自动交互测试 + 人工看图（2026-12-15）。功能与交互全部通过（19/19，硬件 GPU 60fps，0 控制台错误），但画面未达『视觉极致』：沙滩/礁石/小径石板/浪花过曝发白，海面波光呈大块白色方块噪点而非细碎波光，小船仅为长方体平板且初始视角被底边裁切，原始响应被 Markdown 说明与代码围栏包裹需剥离。给 6.5/10：可用性好，美术与交付洁净度拖分。"
+  },
+  "cost": {
+    "inputPerMTok": null,
+    "outputPerMTok": null,
+    "estimatedUSD": null,
+    "priceSnapshotAt": null
+  },
+  "verdict": "partial",
+  "failureReason": null,
+  "notes": "裸 API 单次流式请求（OpenAI 兼容 /v1/chat/completions，stream+include_usage），服务端返回的实际模型名为 qwen4-35b-a3b-abliterated。max_tokens=32000、temperature=0.7，finish=stop，600s 超时未触发；主测试前做过 2 次极小探测请求，非冷启动。原始响应把完整 HTML 包在 Markdown 说明文字与三个反引号的 html 围栏中：按仓库规范 output.html 保存模型原文，直接以 .html 打开仍可渲染但顶部露出说明文字；剥离围栏（未改一行代码）得 extracted.html，交互与视觉评测基于 extracted.html。Provider 只报 completion_tokens=18407，未区分 reasoning/visible token，故 tokens.reasoning/visible 记 null；字符级观测：可见正文 18425 字符、reasoning_content 34186 字符（占输出字符 65.0%），按字符比粗估 reasoning≈1.2 万 token、visible≈0.64 万（估算，非观测）。首字延迟 102.2s（思考 101.8s），写入 69.8s。Chrome 实测（Intel UHD 核显，1440×900）：首帧 0.51s，稳定 60fps（178 draw calls / 2.54 万三角形），控制台 0 error；无头 SwiftShader 软渲染下 9.5fps 且 dt 截断导致时间流速约慢一半，属环境限制。交互逐项验证通过：拖拽(theta -1.04/phi -0.35)、滚轮(radius 34→20.4→38.8)、点门开/关(rotY -1.87→0)、点烟囱生成 12 个烟粒子、时间条拖到 18.62 时钟显示 18:37、自动推进、22 点夜景窗光/星星/萤火虫生效、海面 uTime 持续前进。场景物体齐全，但小船由几个长方体叠成平板状、辨识度低，初始视角下被底边裁切；海面波光用 1.6 单位哈希方格实现，近看是大块白色方块；沙滩、礁石、石板路、浪花过曝发白（纯白像素 5.3%，luma≥250 占 5.7%，平均亮度 196.5）。未修改任何模型代码。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": 0.999,
+    "outputBytesPerSec": 112.6774,
+    "tokensPerSec": 106.9982,
+    "tokensPerCall": null,
+    "externalDepCount": 1,
+    "selfContained": false,
+    "estimatedUSD": null,
+    "timeoutTruncated": false
+  }
+}

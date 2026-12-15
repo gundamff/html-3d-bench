@@ -8,5 +8,5 @@ minimax-m4/api-raw-low-complexity,minimax-m4,none (raw API),partial,10.7,1343,19
 minimax-m4/opencode-cli-2.4.4,minimax-m4,opencode CLI,failed,1800,,,,,,,,,,,,,,
 opencode-5.5/unknown,opus-5.5,unknown,invalid,,,,,,56495,1021,909,True,True,,,,,
 qwen3.8-flash/opencode-cli-2.4.4,qwen3.8-flash,opencode-cli,partial,,,,,,42260,968,848,True,True,,,19,,
-qwen4-35b/local-3090,Qwen4-35B-A3B,local-3090,partial,110,14048,,,,,,,,,,16,19,,
+qwen4-35b/api-raw,Qwen4-35B-A3B,api-raw,partial,172.031,18407,,,,19384,436,364,False,True,,19,19,6.5,
 unknown/unknown,unknown,unknown,invalid,,,,,,45568,1220,1040,True,True,,,,,

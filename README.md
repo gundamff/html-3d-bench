@@ -55,7 +55,7 @@ Cursor        │            │           │         │          │         
 
 对照关系：
 
-- `results/qwen4-35b/local-3090` → `v1-island-cabin`（原始版）
+- `results/qwen4-35b/api-raw` → `v1-island-cabin`（原始版）
 - `results/minimax-m4/*` → `v1-island-cabin-strict`（细版）
 
 **为什么后来不用细版当主测试**：那份提示词把所有实现细节都写进去了，模型照抄即可，考不出自己会不会想到。把评分标准写进提示词，等于提前给答案。原始版才是能被比较的需求描述。

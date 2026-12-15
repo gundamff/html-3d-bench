@@ -1,0 +1,35 @@
+{
+  "status": "done",
+  "started": "2026-12-15T15:03:47+08:00",
+  "model": "Qwen4-35B-A3B",
+  "params": {
+    "maxTokens": 32000,
+    "temperature": 0.7
+  },
+  "timeoutSec": 600,
+  "ended": "2026-12-15T15:06:39+08:00",
+  "ok": true,
+  "wall": 172.031,
+  "finish": "stop",
+  "content_len": 18425,
+  "reasoning_len": 34186,
+  "usage": {
+    "completion_tokens": 18407,
+    "prompt_tokens": 138,
+    "total_tokens": 18545,
+    "prompt_tokens_details": {
+      "cached_tokens": 13
+    }
+  },
+  "error": null,
+  "timing": {
+    "wallClockSec": 172.031,
+    "queueSec": 0.348,
+    "timeToFirstTokenSec": 102.201,
+    "thinkingSec": 101.84,
+    "writingSec": 69.83,
+    "timeoutSec": 600
+  },
+  "content_head": "# 🏝️ 三渲二风格「孤岛小屋」\n\n一个单文件即可运行的清新卡通 3D 小岛场景，保存为 `.html` 双击打开即可。\n\n**交互说明：**\n- 🖱️ 拖动旋转视角，滚轮缩放\n- 🚪 点击木屋的门 → 开关门\n- 💨 点击烟囱 → 升起炊烟\n- 🌗 昼夜自动交替，可拖时间条任意拨到清晨 / 黄昏 / 星夜\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh\">\n<he",
+  "content_tail": "哈希网格闪烁高光 + 岸边泡沫环 |\n| 昼夜交替 | 太阳角度驱动天空穹顶渐变、光照颜色/强度、雾色、星星/萤火虫/窗光联动 |\n| 交互 | 自实现球坐标轨道相机；点击与拖拽用位移阈值区分，射线拾取门/烟囱 |\n| 炊烟 | 点击触发 3 秒发射器，粒子上升、膨胀、淡出 |\n\n黄昏时段（约 17:30 前后）天空会呈现紫粉+橘调，配合低角度暖色阳光和烟囱炊烟最有氛围，值得把时间条拖过去看看 🌇"
+}

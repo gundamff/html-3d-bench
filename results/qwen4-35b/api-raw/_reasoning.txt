@@ -1,0 +1,681 @@
+The user wants a single HTML file with a Three.js cel-shaded island scene. Let me build it carefully.
+
+Main requirements:
+- Three.js via CDN, openable by double-click (i.e. use non-module scripts or importmap — importmap works in modern browsers even from file://. Because modules from CDN URLs are fine. Actually ES modules from CDN work from file:// too. To be safe, use the traditional global build: three.min.js from unpkg. Newer three versions dropped the non-module build after r160? The UMD build was removed around r160 onward. Use r128 UMD from cdnjs, or use importmap. importmap works fine from file://. Use three@0.160.0 with importmap for jsdelivr/unpkg. Actually simpler: use cdnjs three r128 UMD — well-known, includes OrbitControls? OrbitControls is separate. Can implement my own orbit controls (drag to rotate, wheel to zoom) — easy, and avoids dependency issues. That way only three.min.js is needed.
+
+Let me implement custom controls: drag rotate around target, wheel zoom. Easy with spherical coordinates.
+
+Cel-shading: use MeshToonMaterial with gradientMap (DataTexture, 3-4 steps). Outline: inverted hull method (clone mesh, BackSide, black material, scale slightly) — for many meshes, easier: create outline by adding a slightly-enlarged BackSide black material mesh. Write helper `addOutline(mesh, thickness)`.
+
+Day/night cycle: automatically animate sun position + color; also a slider for time. Sky color interpolation, ambient/directional light color, fog.
+
+Smoke: click chimney → particle sprites rising and fading.
+
+Door: click → rotate door mesh around hinge (animate with simple lerp).
+
+Sea sparkle: shader-based water surface with sparkle — custom ShaderMaterial with toon-style waves + specular sparkle (noise-based twinkling). Keep simple: plane with vertex waves + fragment shader for color bands + sparkle dots via hash noise.
+
+Scene elements: island (cylinder with sand top and dirt sides, or a squashed sphere), wooden house with roof, chimney, door, windows; trees (cone/sphere toon), rocks (dodecahedron), flowers (small cylinders + spheres), path (flat stones), fence (posts + rails), boat (simple hull from boxes, floating and bobbing).
+
+Raycasting for door and chimney.
+
+Time slider + auto toggle. Let's make a control panel: slider for time 0-24, checkbox for auto.
+
+Sky: large sphere with gradient shader, or just scene.background color + fog. Use a shader dome for nicer look — a gradient dome is prettier. Add stars at night? Can add Points that fade in at night. Nice touch, feasible.
+
+Sun/moon: sprites moving across sky.
+
+Let me write the code.
+
+Structure:
+- HTML with UI: time slider, auto toggle, hint text.
+- JS: init scene, camera, renderer; lights (dir + hemi/ambient); gradient map for toon; material helpers; build island, house, trees, etc.; water shader; sky dome; stars; smoke system; interaction (pointer events with drag detection vs click); animation loop.
+
+Toon gradient:
+```js
+function makeGradient(steps){
+  const c = new Uint8Array(steps);
+  for(let i=0;i<steps;i++) c[i] = Math.round((i/(steps-1))*255*0.6+100); // range
+  const t = new THREE.DataTexture(c, steps, 1, THREE.RedFormat);
+  t.needsUpdate = true; t.minFilter=t.magFilter=THREE.NearestFilter;
+  return t;
+}
+```
+MeshToonMaterial with gradientMap.
+
+Outline helper:
+```js
+function outline(mesh, s=1.05){
+  const o = new THREE.Mesh(mesh.geometry, outlineMat);
+  o.scale.multiplyScalar? 
+}
+```
+Problem: non-uniform scaling. Better: use shader that pushes vertices along normals:
+```js
+const outlineMat = new THREE.ShaderMaterial({
+  uniforms:{t:{value:0.004}, color:{value:0x2b3a4a}},
+  vertexShader:`void main(){ vec3 p = position + normal*${...}; ...}`,
+  side: THREE.BackSide
+});
+```
+Use uniform thickness scaled by distance? Fixed world offset is fine: `position + normal * u`. Add to each mesh. For groups, apply to each mesh.
+
+Simplification: write function `celMesh(geometry, color, outlineThickness)` that returns a group containing mesh + outline mesh.
+
+Water shader: plane 400x400, segments for vertex waves. Fragment: base color bands (2-3 tones), sparkle: hash-based twinkling points with time uniform, plus day/night color uniform. Pass uTime, uDay (0-1).
+
+Sky dome: sphere with BackSide gradient shader, uniforms topColor, bottomColor; interpolate in JS.
+
+Day/night: time t (0-24). Sun angle = (t-6)/24*2π... sun elevation = sin((t-6)/12*π)? Sunrise at 6, sunset at 18. elevation = sin((t-6)/12*π). dayFactor = clamp(elevation*... plus smooth). Interpolate sky colors: night (dark blue), dawn/dusk (orange/pink), day (bright cyan). Compute in JS with THREE.Color lerp.
+
+Stars: Points with opacity = nightFactor.
+
+Smoke: on chimney click, spawn ~30 sprites over time; each sprite is a canvas texture with a soft circle; animate upward, growing, fading. Use THREE.Sprite with SpriteMaterial.
+
+Door: create pivot group at hinge position, door mesh as child offset; on click, animate target angle.
+
+Boat: bob up/down with sin, small rotation.
+
+Path: flat cylinders (stones) leading to door.
+
+Fence: posts along a line + horizontal rails.
+
+Flowers: small stems + colored sphere heads, random placement.
+
+Trees: trunk cylinder + 2-3 green cones or icospheres; random.
+
+Rocks: gray dodecahedrons, random scale/rotation.
+
+Camera controls: spherical coordinates around target (0, 2, 0). Drag: theta/phi; wheel: radius clamp. Touch support too? Nice to have; add basic touch.
+
+Click vs drag: track pointerdown position; if pointerup moves < 5px, treat as click → raycast.
+
+UI styling: fresh pastel glassmorphism.
+
+Also make sure clicking the door toggles it; cursor pointer on hover over clickable objects (raycast on move, throttled).
+
+Let me write the whole file. Use three r128 from cdnjs: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js — reliable.
+
+Note: MeshToonMaterial exists in r128. OK.
+
+Water shader code:
+
+```glsl
+// vertex
+uniform float uTime;
+varying vec3 vPos;
+varying vec2 vUv;
+void main(){
+  vec3 p = position;
+  float w = sin(p.x*0.15+uTime)*0.35 + cos(p.y*0.12+uTime*0.8)*0.3; // plane is XY before rotate
+  p.z += w;
+  vPos = p;
+  gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.0);
+}
+```
+Plane is rotated -PI/2 so local z is world y.
+
+Fragment:
+```glsl
+uniform float uTime; uniform float uDay;
+varying vec3 vPos;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  vec3 day1 = vec3(0.35,0.75,0.78); // teal
+  vec3 day2 = vec3(0.55,0.87,0.85);
+  vec3 night1 = vec3(0.05,0.15,0.28);
+  vec3 night2 = vec3(0.1,0.28,0.4);
+  vec3 c1 = mix(night1, day1, uDay);
+  vec3 c2 = mix(night2, day2, uDay);
+  float band = step(0.0, sin(vPos.x*0.2+uTime)+sin(vPos.y*0.17-uTime*0.7));
+  vec3 col = mix(c1,c2,band*0.5);
+  // sparkle
+  vec2 g = floor(vPos.xy*2.0);
+  float h = hash(g);
+  float tw = sin(uTime*3.0 + h*40.0);
+  float sparkle = smoothstep(0.97,1.0,tw) * step(0.85,h);
+  col += sparkle * mix(vec3(0.6,0.7,0.9), vec3(1.0), uDay);
+  gl_FragColor = vec4(col, 0.92);
+}
+```
+Something like this. Sparkle "波光粼粼" (water shimmering) — good.
+
+Sky dome shader:
+```glsl
+varying vec3 vWorldPos;
+uniform vec3 uTop; uniform vec3 uBottom;
+void main(){ float h = normalize(vWorldPos).y*0.5+0.5; gl_FragColor = vec4(mix(uBottom,uTop,pow(h,0.8)),1.0);}
+```
+
+Sun/moon: sprite circles via canvas texture; position along arc.
+
+Day factor computation:
+```js
+const ang = (time-6)/12*Math.PI; // 6→0, 12→π/2, 18→π
+const elev = Math.sin(ang);
+const day = THREE.MathUtils.clamp(elev*1.5+0.2,0,1)? 
+```
+Better: day = smoothstep(-0.15, 0.25, elev). Dusk factor for orange: peaks when elev near 0.
+
+Sky color: define palettes:
+- night top #0b1d3a bottom #16304f... let's pick fresh pastel: day top #7ec8f7? "小清新" (fresh/airy) — soft pastel: day top #8fd3f4, bottom #eafcf6; dusk top #b78ac4? bottom #ffc3a0; night top #0e1a33, bottom #274060.
+
+Blend: if elev > 0.25 use day; between -0.1..0.25 use dusk; else night. Compute weights.
+
+Lighting: directional sun intensity = day*1.2, color warm at dusk; ambient/hemi: hemi with sky color, intensity 0.4+day*0.5. Night: bluish moonlight low intensity.
+
+Renderer: no fancy postprocessing; toon look. Fog matching sky bottom color for cohesion.
+
+Smoke texture: canvas radial gradient.
+
+Door click: raycast against door mesh (and chimney). Store clickable list with userData.type.
+
+Door pivot: group at hinge; animate door.userData.targetAngle; lerp in loop.
+
+Let me write the code compactly and completely. Aim for good visuals: island with layered sand/grass, maybe beach. Keep island: cylinder grass top (green toon), sand ring beneath, dirt cone below. Simpler: squashed cylinder with 2 materials? Use separate meshes: sand disc (large flat cylinder, sand color), grass disc on top smaller, dirt cone underneath into water? Actually island in sea: base sand cylinder radius 10 height 1.5 with top at y=0... Let's do:
+- Sand: CylinderGeometry(10, 11.5, 2, 32) top y=1
+- Grass: CylinderGeometry(8.5, 9.2, 0.6, 32) top y ~1.6
+House on top of grass at y≈1.6.
+
+Water surface at y=0.
+
+Path stones on grass from fence gate to door.
+
+Tree placement avoiding house.
+
+House:
+- Base: box 3x2.4x2.6 wood color #b98a5e
+- Roof: 2 boxes? Use a prism: custom geometry or use ConeGeometry with 4 radial segments rotated 45° stretched — looks like pyramid roof; gable roof better. Use ExtrudeGeometry? Simpler: create triangular prism with BufferGeometry or use CylinderGeometry with radialSegments=3? Prism: Cylinder(radius, radius, length, 3) rotated so triangle faces front. Scale. Let's do: roof = Mesh(CylinderGeometry(2.4, 2.4, 3.4, 3, 1), roofColor) rotated: cylinder axis is Y; rotate z 90° so axis is along X... triangular cross-section is in plane perpendicular to axis. Want ridge along house length. CylinderGeometry(2.4,2.4,3.4,3) rotated 90° z → axis along X (house length), triangle cross-section in YZ plane. Rotate x to orient triangle up. Triangle vertices at angles 0, 120, 240 in cross-section; adjust rotation.x so one vertex points up. This gives gable roof. Overhang: radius 2.6, length 3.6. Good.
+
+- Chimney: box on roof, dark brick color, with rim.
+- Door: on front, frame + pivot door with knob.
+- Windows: 2, frame + pale blue emissive at night (change material emissive at night).
+
+Fence: posts around part of perimeter + rails.
+
+Boat: floating in water near island: hull from boxes — use scaled CylinderGeometry? Simple: hull = box with tapered bottom? Use LatheGeometry? Simple cartoon boat: hull as scaled/rotated half-capsule... Simplest cute: box hull + triangular sail? "小船" (small boat) — build: hull (box 2.4x0.5x1, brown), inner rim, maybe small mast. Bob animation. Or make hull from stretched sphere cut? Keep with boxes: 2 side boxes + bottom. Good enough for toon.
+
+Flowers: small groups: stem cylinder green, head small icosahedron with random pastel color, plus tiny center.
+
+Rocks: dodecahedronGeometry with random scale.
+
+Performance: outline meshes double draw calls — fine.
+
+Also add gentle island? No, static.
+
+Birds? Skip.
+
+Stars: 400 random Points on dome, material opacity by night.
+
+Fireflies at night near island? Nice: Points that flicker at night. Maybe add — small effort: 60 points, sine movement, opacity=night. Add.
+
+Let's write. Also handle resize.
+
+Hover cursor: raycast on pointermove (throttle by frame flag).
+
+Time slider: input range 0-24 step 0.1; auto checkbox; when auto, update slider value.
+
+Now let me write the final HTML. Organize with comments. Length maybe ~600 lines. Acceptable.
+
+Key helper functions:
+
+```js
+const gradMap = makeGradient(4);
+function toon(color, opts={}) { return new THREE.MeshToonMaterial(Object.assign({color, gradientMap: gradMap}, opts)); }
+const outlineMat = new THREE.ShaderMaterial({
+  uniforms:{ u:{value:0.035} },
+  vertexShader:`uniform float u; void main(){ vec3 p = position + normal*u; gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.0);}`,
+  fragmentShader:`void main(){ gl_FragColor = vec4(vec3(0.13,0.18,0.23),1.0);}`,
+  side:THREE.BackSide
+});
+function C(geo, color, ot){ const m = new THREE.Mesh(geo, toon(color)); if(ot!==0){ const o = new THREE.Mesh(geo, outlineMat); o.userData.isOutline = true; m.add(o);} return m; }
+```
+Note: outline thickness uniform is shared — same thickness for all; OK. But for small objects the thickness is relatively large... acceptable. Maybe two outline materials: thick 0.05, thin 0.02. Let me make a function that creates materials with per-thickness uniforms. Cache by thickness.
+
+Outline child inherits parent's transform — child added to mesh, same geometry, works.
+
+Raycast: raycaster.intersectObjects(clickables, false) — clickables = [doorMesh, chimneyMesh] (and maybe boat). Outlines are BackSide so ray might hit them; exclude since we only test clickables list.
+
+Door opening: pivot group; door mesh child of pivot offset by half width. Rotation.y target 0 or -1.9.
+
+Smoke spawn: click chimney → set smokeActive with timer; in loop, if active spawn every 0.08s; particles rise, drift with wind, scale up, fade. Auto smoke too? Only on click per requirement. Maybe also continuous light smoke after click for ~3s. Keep: click triggers 3s emission burst.
+
+Boat click: maybe make it bob more. Skip.
+
+Window emissive at night: store window material, set emissiveIntensity by night factor.
+
+Sun sprite: canvas circle texture; moon similarly. Position: radius 180, angle by time; sun visible when elev>-0.2.
+
+Fog: scene.fog = new THREE.Fog(color, 60, 260) updated with sky bottom.
+
+Camera: fov 45, initial radius 30, target (0,2.5,0).
+
+Controls code:
+
+```js
+let theta=0.9, phi=1.15, radius=32;
+onpointerdown: dragging=true, record.
+pointermove: if dragging rotate.
+wheel: radius *= 1+deltaY*0.001, clamp 12..80.
+phi clamp 0.25..1.45.
+```
+Update camera each frame: pos = target + spherical.
+
+Auto rotate when idle? Maybe gentle auto-rotate when not interacted — nice touch; add slow rotation that pauses on interaction. Add: autoRotate true, stops after first drag? Keep always slow unless dragging.
+
+OK let me write the file.
+
+Smoke particle texture:
+```js
+function smokeTexture(){ canvas 64, radial gradient white→transparent }
+```
+
+Fireflies: THREE.Points with additive blending, animate positions in loop by sin.
+
+Let me carefully write it all.
+
+Water plane size 500, segments 128. Position y=0.
+
+Island radius ~10; water extends far; fog hides edges.
+
+Grass tufts? Skip, flowers enough.
+
+Path: 6 flat cylinders from fence gate to door.
+
+Fence: along an arc on one side: posts every 1.2 along a line at radius ~7, angle range, with rails connecting. Simple straight fence: place along z = 6, x from -4 to 4? Island radius 8.5 grass. Fence near edge with gate gap where path crosses. Let me put fence along a line near path entrance: path from edge (x=0? ) to door. Simplify: path along +z direction from (0,?,7.5) to door front (0,?,2.2). Fence perpendicular to path at z=6.5: 2 segments x∈[-5,-0.8] and [0.8,5] with posts and rails, gap in middle.
+
+House at (0,?, -2) facing +z (door on +z side). Boat at (13, 0, 4) in water.
+
+Trees at (-5,-4), (5,-5), (-6,2), (4,3)? Avoid path (x∈[-1,1], z 2..8). Rocks scattered. Flowers cluster near path and around house.
+
+Chimney on roof side, position (1, roofTopY, -0.5).
+
+House geometry positions:
+- Grass top y: sand cyl height 2 center y=0 → top y=1; grass cyl height 0.6 center y=1.2 → top 1.5. House base center y = 1.5+1.2=2.7 (height 2.4). Door height 1.5, bottom at 1.5.
+- Roof base at y=3.9. Roof prism radius 2.6 → apex 3.9 + 2.6? Cylinder radius 2.6 with 3 segments: apex height from center = r; center is 3.9+? Place roof center y so bottom face is at 3.9: for triangle with vertex up, lowest point is at -r*cos(60°)? Triangle vertices at angle 90°, 210°, 330° (one up): y values r, -r/2, -r/2. So bottom at center - r/2. Set center y = 3.9 + 1.3 = 5.2, apex at 5.2+2.6=7.8. Roof length along axis: rotate z 90° to put axis along X? Cylinder axis is Y with length 3.4. Want ridge along... house width 3(x) × depth 2.6(z). Ridge along z (depth) or x? Ridge along z is typical for front-facing gable. Door on front (+z) — gable facing front means ridge along z. Then triangle cross-section in XY plane: rotate cylinder axis from Y to Z: rotation.x = 90°. Then triangle vertices are in XY plane. Rotate around z (before x rotation) to have one vertex up... Simpler: create geo = CylinderGeometry(2.6,2.6,3.4,3); rotateZ? Let me think: default cross-section vertices at angles 0°,120°,240° in XZ plane (circle is in XZ). Position: (sin? ) Three's CylinderGeometry circle vertices: x = r*sin(θ), z = r*cos(θ), θ from thetaStart. Whatever.
+
+Easier approach: rotateX(Math.PI/2) then rotateY? Let me test mentally: default: axis Y, cross-section in XZ plane. rotateX(π/2): axis becomes Z. Cross-section is now in XY plane. Vertices originally at (x,z): (0,r),(r·sin120, r·cos120)= (0.866r, -0.5r), (-0.866r,-0.5r). After rotateX(π/2): (x,y,z)→(x,-z,y). So vertices become: (0,-r? ) point (0, y0, r) → (0, -r, y0). Hmm, z→y mapping: new y = -old z. So (0,r)→ y=-r (down), (0.866r,-0.5r) → (0.866r, 0.5r), (-0.866r,0.5r). So one vertex down, two up — flat top? No: one vertex down, two up symmetric — that's inverted triangle (flat top? no, two vertices at same height 0.5r with edge between = flat top, apex down). Want apex up: rotate around Z by 180° or add thetaStart offset. Simplest: after rotateX(π/2), do geo.rotateZ(Math.PI) → apex up, flat bottom. Or set thetaStart = Math.PI in CylinderGeometry to flip. Let's do: geo = new THREE.CylinderGeometry(2.6,2.6,3.4,3,1,false, Math.PI); then rotateX(Math.PI/2). With thetaStart π, vertices at 180,300,60: (sinθ, cosθ): (0,-1),(0.866,0.5),(-0.866,0.5). After rotateX: y=-z: (0,1),(0.866,-0.5),(-0.866,-0.5). Apex up.
+
+Then roof mesh position y = 3.9 + 1.3 (center at bottom+ r/2 = 3.9+1.3=5.2). Apex 7.8. Chimney height: place at x=1.0, z=-0.6, y from 5 to 7.5 — chimney box height 2.5, center y 6.2, top ~7.4. Roof at x=1,z=-0.6: roof surface height? Ridge along z at x=0, height 7.8; at x=1, height = 5.2 + (0.5 + (2.6-1)*tan30°)? Edge slope from (±0.866*2.6=2.25, y 3.9+? ) to... vertices bottom at y=5.2-1.3=3.9, x=±2.25; apex (0,7.8). Slope: y = 7.8 - |x|*(3.9/2.25)=7.8-1.733|x|. At x=1: 6.07. Chimney center y 6.5, height 2 → top 7.5, bottom 5.5 (below roof surface OK). Good.
+
+Door: on front z = depth/2 = 1.3 (house center z=-2 → front z=-0.7). Door frame at z=-0.68, door slightly in front. Door width 0.9 height 1.6. Hinge at x=-0.45 relative to door center. House center (0, 2.7, -2). Door center at (0.3?, 1.5+0.8, -0.69). Center door at x=0. Window at x=-0.8.
+
+Pivot group at (x_hinge, 1.5, -0.66); door mesh child at (0.45, 0.8, 0), box 0.9×1.6×0.08. Knob small sphere at (0.75?, 0.8, 0.06).
+
+Rotation opens outward: pivot.rotation.y to -2.0.
+
+Chimney clickable: chimney mesh.
+
+Also make boat clickable → rock more? Skip.
+
+Window material: toon with emissive; save in array; at night set emissive color warm, intensity = night. MeshToonMaterial has emissive property. emissiveIntensity too.
+
+Now UI: top-left panel: time slider + label showing HH:MM, auto checkbox, hint text. Style: rounded, translucent white, pastel.
+
+Title overlay too maybe.
+
+Let me write the final code. Also handle renderer pixel ratio.
+
+Time label update.
+
+Sun light shadow? Toon + shadow: enable shadows for depth. Soft shadows (PCFSoft). dirLight.castShadow, shadow camera range ±20. Meshes cast/receive. Toon material receives shadows fine. Add — improves visual. Water no shadow. Island receives.
+
+Shadow outline: fine.
+
+Night: dirLight intensity low, moonlight bluish from opposite direction? Just lower sun intensity and keep hemi bluish.
+
+Smoke sprite depthWrite false, transparent.
+
+Fireflies: BufferGeometry positions near island, animate in loop by offsetting each point? Simpler: move whole points group? Per-point: keep base positions and in loop update attribute with sin. 60 points fine.
+
+OK writing.
+
+Also "点烟囱升炊烟" (click chimney to raise cooking smoke) — done. Maybe also continuous light smoke after click for ~3 seconds. Keep: click triggers 3-second emission burst.
+
+Edge cases: pointer events on canvas; UI panel should stopPropagation.
+
+Let me write the code.
+
+```html
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>孤岛小屋 · 三渲二</title>
+<style>...</style>
+</head>
+<body>
+<div id="ui">...</div>
+<div id="hint">...</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+...
+</script>
+</body>
+</html>
+```
+
+Full JS:
+
+```js
+// ---------- basic ----------
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.fog = new THREE.Fog(0xcfeef0, 70, 300);
+```
+
+Gradient map, toon, outline cache:
+
+```js
+function makeToonGradient(steps){
+  const data = new Uint8Array(steps);
+  for(let i=0;i<steps;i++){ data[i] = Math.round(90 + 165*i/(steps-1)); }
+  const t = new THREE.DataTexture(data, steps, 1, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+}
+const gradMap = makeToonGradient(4);
+function toon(color, extra){ return new THREE.MeshToonMaterial(Object.assign({color, gradientMap:gradMap}, extra||{})); }
+const outlineMats = {};
+function outlineMat(th){
+  if(!outlineMats[th]){
+    outlineMats[th] = new THREE.ShaderMaterial({
+      uniforms:{u:{value:th}},
+      vertexShader:'uniform float u; void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position+normal*u,1.0); }',
+      fragmentShader:'void main(){ gl_FragColor = vec4(0.16,0.20,0.26,1.0); }',
+      side:THREE.BackSide
+    });
+  }
+  return outlineMats[th];
+}
+function C(geo,color,th=0.03){
+  const m = new THREE.Mesh(geo, toon(color));
+  m.castShadow = true; m.receiveShadow = true;
+  if(th>0){ const o = new THREE.Mesh(geo, outlineMat(th)); o.userData.outline=true; m.add(o); }
+  return m;
+}
+```
+
+Note: DataTexture with RedFormat works in r128 for gradientMap? MeshToonMaterial uses gradientMap's .r? In r128, gradient map sampling is... I think it was luminance? Actually in r128, toon's gradientmap_pars: `vec3 coord = vec3( vGradientMapUv... )` hmm. In r128: `getGradientIrradiance` uses `texture2D( gradientMap, coord ).rgb`. If RedFormat, g,b = 0? WebGL texture with RedFormat has g,b=0, a=1 → rgb = (r,0,0) reddish tint. Hmm. Safer: use LuminanceFormat? Deprecated but works in r128. Or use RGBA format with gray values. Let's use RGBA:
+
+```js
+const data = new Uint8Array(steps*4);
+for(...){ const v=...; data[i*4]=data[i*4+1]=data[i*4+2]=v; data[i*4+3]=255; }
+new THREE.DataTexture(data, steps,1, THREE.RGBAFormat)
+```
+Safe.
+
+Lights:
+
+```js
+const hemi = new THREE.HemisphereLight(0xbfe8ff, 0x7a9b6a, 0.7);
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.1);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+const sc = sun.shadow.camera; sc.left=-22;sc.right=22;sc.top=22;sc.bottom=-22;sc.far=120;
+sun.shadow.bias = -0.0005;
+scene.add(hemi, sun, sun.target);
+```
+
+Sky dome:
+
+```js
+const skyMat = new THREE.ShaderMaterial({
+  uniforms:{ uTop:{value:new THREE.Color()}, uBottom:{value:new THREE.Color()} },
+  vertexShader:'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform vec3 uTop,uBottom; varying vec3 vP; void main(){ float h = normalize(vP).y*0.5+0.5; gl_FragColor = vec4(mix(uBottom,uTop,smoothstep(0.45,0.9,h)),1.0);}',
+  side:THREE.BackSide, depthWrite:false, fog:false
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(400,32,20), skyMat);
+scene.add(sky);
+```
+
+Stars:
+
+```js
+const starGeo = new THREE.BufferGeometry();
+positions on sphere radius 380, y>0.
+const starMat = new THREE.PointsMaterial({color:0xffffff,size:1.6,transparent:true,opacity:0,sizeAttenuation:false? })
+```
+sizeAttenuation true at far distance would be tiny; size 2.5, attenuation false, size in px. OK.
+
+Sun/moon sprites with canvas texture.
+
+Water:
+
+```js
+const waterMat = new THREE.ShaderMaterial({
+  uniforms:{ uTime:{value:0}, uDay:{value:1} },
+  vertexShader:..., fragmentShader:..., transparent:true
+});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(600,600,96,96), waterMat);
+water.rotation.x = -Math.PI/2;
+scene.add(water);
+```
+
+Island and props... write functions buildIsland, buildHouse (returns door pivot, chimney, window materials), buildTree, etc.
+
+Smoke system:
+
+```js
+const smokeTex = (()=>{ canvas 64 radial gradient })();
+const smokes = [];
+let smokeUntil = 0, lastSmoke=0;
+function spawnSmoke(){ sprite... push {s, life, vel} }
+```
+
+Chimney world position for spawn: get from chimney mesh world position + top offset.
+
+Interaction:
+
+```js
+const ray = new THREE.Raycaster();
+const mouseV = new THREE.Vector2();
+clickables = [doorMesh, chimney];
+doorState: targetAngle.
+```
+
+Pointer handlers on renderer.domElement:
+- pointerdown: down=true; moved=0; save x,y.
+- pointermove: if down: dx,dy → theta -= dx*0.005; phi -= dy*0.005 clamp; moved+=...
+  Also hover raycast when not down (set cursor).
+- pointerup: down=false; if moved<6 → click: raycast; if hit door → toggle; if chimney → smokeUntil = now+3.
+- wheel: radius.
+
+Touch: pointer events cover touch basically; pinch zoom skip (or basic 2-finger). Keep wheel only + note.
+
+Time system:
+
+```js
+let timeOfDay = 9.5; let auto = true;
+slider input → timeOfDay = value; auto=false? keep auto checkbox separate: slider sets time; auto checkbox toggles auto (if auto, slider follows).
+```
+Let's do: slider sets time; "auto" checkbox: when checked, time advances and slider updates. Uncheck to pause. Good.
+
+updateDayNight(t):
+```js
+const ang = (t-6)/12*Math.PI;
+const elev = Math.sin(ang);
+const day = smoothstep(-0.12,0.3,elev); // implement
+const dusk = Math.max(0, 1-Math.abs(elev)/0.35) * (elev>-0.35?1:0);
+```
+Colors:
+- Day top: #6fc9f2? fresh: (0.55,0.82,0.95); bottom (0.90,0.98,0.95)
+- Dusk top: (0.72,0.55,0.78); bottom (1.0,0.75,0.55)
+- Night top: (0.04,0.07,0.16); bottom (0.10,0.18,0.30)
+
+Blend: base = lerp(night, day, day); then lerp(base, duskCol, dusk*0.8).
+
+Sun light: position from ang: sunDir = (cos? ) sun orbit: x = cos(ang)*? Sun rises east sets west: pos = (Math.cos(ang)* -? ) let's do: sun.position.set(Math.cos(ang)*60, Math.sin(ang)*60, 30). Intensity = day*1.15 + 0.05; color lerp warm-white → orange by dusk. When elev<0, moonlight: use bluish low intensity. Simplify: intensity = 0.12 + day*1.05; color: mix(#9db8ff? ) compute: lightCol = lerp(nightBlue, dayWarm, day) then lerp to orange by dusk.
+
+hemi.intensity = 0.35+day*0.5; hemi sky color follows sky top.
+
+Water uDay = day.
+
+Window emissive: nightF = 1-day; emissiveIntensity = nightF.
+
+Stars opacity = nightF.
+
+Fog color = sky bottom color.
+
+Sun sprite position at direction*300, visible when elev>-0.1; moon opposite.
+
+Loop with clock delta; animate water time, boat bob, door lerp, smoke update, fireflies, auto time advance (t += dt*speed, speed maybe 24/60 → 1 day = 60s? too fast; 120s. Use dt*(24/120)).
+
+Auto-rotate camera slowly when not dragging: theta += dt*0.03.
+
+OK let's write the final answer with complete code. Also flower instancing? Just groups, ~15 flowers × 3 meshes fine.
+
+Trees: 3 layers of cones stacked (pastel green), trunk brown. Pine style: cone layers.
+
+Path: 7 flat cylinders radius 0.45 height 0.12, color #cfc4b0, from z=7.8 to z=-0.4, slight x jitter.
+
+Fence: color #d9b98c. Posts 0.12×0.9×0.12, rails as boxes.
+
+Rocks: 4.
+
+Boat: group at (14,0.15,5) rotated; hull: use box + 2 angled side boxes? Simple cartoon boat: hull = box scaled and tapered? Use CylinderGeometry(0.7,0.5,3,4)? Hmm. Simplest cute: hull as scaled/rotated half-capsule... Simplest: box hull (2.6,0.6,1.2) brown, inside a smaller lighter box on top, plus small mast cylinder + flag triangle? Add small sail: cone? Make it rowboat: hull box + 2 bench boxes + oars? Keep hull + rim + bench. Bob: y = 0.15+sin(t)*0.12, rot.z = sin(t*0.8)*0.05.
+
+Also outline on water? No.
+
+Island: sand cylinder + grass cylinder, both receiveShadow. Outline on island maybe subtle 0.05 — big geometry, OK.
+
+Add some grass tufts: small green cones scattered — cheap, adds life. ~20 cones.
+
+OK let me write it all out. Watch out for r128 API: MeshToonMaterial OK, sRGB? renderer.outputEncoding default Linear — colors slightly off but fine.
+
+Chimney smoke spawn: chimney world position: chimneyMesh.getWorldPosition + y offset.
+
+Let me write the file now, final answer. Organize with comments.
+
+One more: door click area — door mesh small; add invisible larger hitbox? Door 0.9×1.6 is fine.
+
+Hover: change cursor to pointer over door/chimney.
+
+Writing code:
+
+```js
+function smoothstep(a,b,x){ const t = Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); }
+```
+
+Time label: pad.
+
+Fireflies:
+```js
+const ffGeo = new THREE.BufferGeometry();
+const ffN=50; base positions random in circle radius 8, y 2..5;
+const ffMat = new THREE.PointsMaterial({color:0xffe98a,size:0.25,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+```
+Update: positions = base + sin offset; opacity = nightF*0.9.
+
+Sun texture: canvas 128 radial gradient white→transparent yellow; sprite scale 40. Moon: pale color.
+
+OK final write. Also ensure clicking UI doesn't rotate: slider in #ui panel; pointer events on canvas only.
+
+Let me count house parts and finalize positions:
+
+House group at (0, 0, -2), y base on grass top 1.5.
+- Floor/base: box 3.2×0.3×2.8 at y 1.5+0.15? Skip, wall directly.
+- Walls: box(3, 2.4, 2.6) center y = 1.5+1.2 = 2.7. Color warm wood #c89b6d... fresh pastel: cream walls #f2e2c4 with wood beams? Simple: walls #e8d5ae, roof #e2725b terracotta or fresh #7fb2a9? 小清新 (fresh) → soft mint roof #86b8a2 or coral #e8896f. Let's do coral roof, cream walls, brown trim.
+- Gable trim: skip.
+- Roof prism as computed, center (0, 5.2, -2) world (house group local: (0,5.2,0) if group at y0? Let's build house parts in world coordinates directly with house at x0 z-2. Simpler: build all in world coords with house at x0 z-2.
+
+Door front z: wall depth 2.6 center z=-2 → front z=-0.7. Door frame: box(1.1,1.8,0.1) at (0, 1.5+0.9, -0.7) color dark wood. Door pivot at (-0.45, 1.5, -0.62); door mesh box(0.9,1.7,0.08) offset (0.45,0.85,0). Knob sphere 0.05 at (0.78,0.85,0.07) — as child of door mesh? Add to pivot with offset. Knob child of door mesh position (0.33,0,0.08).
+
+Windows: front window at (-0.9, 3.0, -0.7): frame box(0.8,0.8,0.1) brown, glass box(0.6,0.6,0.12) pale blue toon with emissive. Side windows too? One side window at (1.51,3.0,-2) rotated. Keep 2: front + right side.
+
+Chimney: box(0.6,2.2,0.6) at (0.9, 6.3, -2.2)? Roof surface at x=0.9: y=7.8-1.733*0.9=6.24. Chimney center y 6.5 (bottom 5.4, top 7.6). Cap: box(0.8,0.15,0.8) at top y 7.65. Brick color #b0705f? Fresh: #c98a7a.
+
+Smoke spawn point: (0.9, 7.8, -2.2).
+
+Fence at z=6: posts x from -5..-1 and 1..5 step 1.3; rails between.
+Actually grass radius 8.5, at z=6 the half-width = sqrt(8.5²-6²)=sqrt(72.25-36)=6.0. So posts x∈[-5.5,5.5]. Good.
+
+Path stones z 7.5 → -0.3, x jitter ±0.15.
+
+Trees: positions (-5.5,-3.5), (5,-4.5), (-6,2.5), (4.5,2.8)? Path at x±1 z -0.3..7.5; (4.5,2.8) fine. Tree scale random.
+
+Rocks: (7,1.2), (-7.5,-1), (3,6.5)? On sand near water. y ~1.
+
+Flowers: cluster near path edges and around house: random within radius 6 minus house footprint.
+
+Grass tufts: cones radius 0.08 height 0.35 green, random 25.
+
+Boat at (13,0.1,5), rotated -0.6.
+
+Water at y=0, island sand bottom below water.
+
+Sand cylinder: CylinderGeometry(10.5, 12, 2.4, 48) center y=-0.2 → top y=1.0, bottom -1.4. Grass: CylinderGeometry(8.6, 9.4, 0.8, 48) center y=1.1 → top 1.5.
+
+Camera target (0,3,0), radius 34.
+
+Sun shadow far: sun distance 60, far 150 OK.
+
+Now let me write it out. Also add a subtle vignette? Skip.
+
+Write the HTML/CSS:
+
+```css
+body{margin:0;overflow:hidden;font-family:...}
+#ui{position:fixed;top:16px;left:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(80,120,140,.25);color:#3a5a66;user-select:none;z-index:10}
+input[type=range]{width:200px;accent-color:#5fb6a5}
+```
+
+Hint at bottom center.
+
+OK final answer with complete code. Also mention interactions.
+
+Door pivot rotation: doorPivot.rotation.y target; lerp: pivot.rotation.y += (target - rotation.y)*min(1,dt*6).
+
+Raycast clickables: door mesh + chimney + chimney cap. Store userData.type.
+
+Hover: on pointermove when not dragging, raycast against clickables; canvas.style.cursor.
+
+Performance: raycast only on move, fine.
+
+Smoke update:
+```js
+for i from end: s.life -= dt; if <=0 remove; else { s.pos += vel*dt; vel.y? rise 0.8; x drift 0.2; scale += dt*0.6; opacity = life/maxLife*0.7 }
+```
+Spawn: while now<smokeUntil, every 0.09s.
+
+Smoke sprite material: map smokeTex, color 0xf5f5f5, transparent, depthWrite false, opacity.
+
+Each sprite needs own material (for opacity) — clone.
+
+OK writing.
+
+Also handle context: pixel ratio and resize.
+
+Time slider: max 24; when auto and time>24 wrap to 0.
+
+Let me now write the final code carefully.
+
+Water sparkle grid using vPos.xy — plane local coords before rotation: PlaneGeometry in XY plane, so vPos.xy is horizontal world. Good.
+
+Water fragment band function: use smooth bands for toon look:
+```glsl
+float w = sin(vPos.x*0.25 + uTime*0.9)*0.5 + sin(vPos.y*0.22 - uTime*0.6 + vPos.x*0.1)*0.5;
+float band = smoothstep(-0.05,0.05,w);
+```
+Mix c1,c2 by band*0.6. Add foam near island? Distance from center: foam ring where length(vPos.xy) between 11 and 13:
+```glsl
+float d = length(vPos.xy);
+float foam = smoothstep(0.5,0.0,abs(d-12.2 - sin(uTime*1.5+d)*0.3));
+col = mix(col, vec3(0.95,1.0,0.98), foam*0.8);
+```
+Nice touch — shoreline foam. Island sand extends to ~12 at bottom, ~10.5 at top. Foam ring at ~11.5. Use d-11.3.
+
+Also darken with distance? Fog handles.
+
+Water transparent true, opacity 0.95 — set alpha in fragment 0.96.
+
+OK let me finalize. Writing the answer now. Keep code readable with Chinese comments.
