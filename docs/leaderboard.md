@@ -30,5 +30,5 @@
 | doubao/unknown | 非本项目提示词（历史产物） | invalid | 11-12 采集的基线素材，场景与提示词均未记录，不能用于对照 |
 | minimax-m4/api-raw | v1-island-cabin-strict | failed | 推理吃满全部预算，finish_reason=length，正文 0 字符 |
 | minimax-m4/opencode-cli-2.4.4 | v1-island-cabin-strict | failed | 运行 30 分钟无输出，会话文件为空的 JSON 数组 [] |
-| opencode-5.5/unknown | 非本项目提示词（历史产物） | invalid | 11-12 采集的基线素材，场景与提示词均未记录，不能用于对照 |
+| opencode-5.5/unknown | 非本项目提示词（历史产物） | invalid | 11-12 采集的基线素材；2026-12-15 向空月确认：Claude Opus 5.5 在其单位机器的 Cursor 上跑。提示词未记录，不能用于对照 |
 | unknown/unknown | 非本项目提示词（历史产物） | invalid | island-house.html，来源不明，仅作基线留存 |

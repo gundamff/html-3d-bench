@@ -1,14 +1,14 @@
 {
   "model": "opus-5.5",
   "vendor": "Anthropic",
-  "agent": "unknown",
+  "agent": "cursor",
   "agentVersion": "unknown",
   "date": "2026-11-12",
   "prompt": "非本项目提示词（历史产物）",
   "params": {},
   "success": null,
   "failureReason": null,
-  "notes": "11-12 采集的基线素材，场景与提示词均未记录，不能用于对照",
+  "notes": "11-12 采集的基线素材；2026-12-15 向空月确认：Claude Opus 5.5 在其单位机器的 Cursor 上跑。提示词未记录，不能用于对照",
   "schemaVersion": 2,
   "timing": {
     "queueSec": null,
