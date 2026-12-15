@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "model": "deepseek-v4.1-flash-1214",
+  "vendor": "DeepSeek",
+  "agent": "api-raw",
+  "agentVersion": null,
+  "date": "2026-12-15",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": false,
+  "params": {
+    "maxTokens": 32000,
+    "temperature": 0.7,
+    "reasoningEffort": null
+  },
+  "success": false,
+  "timing": {
+    "wallClockSec": 248.0,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": 600,
+    "queueSec": null
+  },
+  "tokens": {
+    "prompt": 152,
+    "completion": 32000,
+    "reasoning": 32000,
+    "visible": null,
+    "cached": 0,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 0,
+    "lines": 1,
+    "chars": 0,
+    "nonBlankLines": 0,
+    "externalDeps": [],
+    "hasWebGLApi": false,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {},
+  "cost": {},
+  "failureReason": "finish=length, content_len=0",
+  "notes": "裸 API 单次请求，7788 relay → opencode deepseek-v4.1-flash(1214), max_tokens=32000",
+  "verdict": "failed",
+  "derived": {
+    "visible": 0,
+    "visibleTokenRatio": 0.0,
+    "reasoningTokenRatio": 1.0,
+    "overheadRatio": 1.0,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": 0.0,
+    "tokensPerSec": 129.0323,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": false
+  }
+}

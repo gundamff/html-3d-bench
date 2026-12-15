@@ -1,0 +1,33 @@
+{
+  "status": "done",
+  "ok": false,
+  "wall": 248.0,
+  "finish": "length",
+  "content_len": 0,
+  "reasoning_len": 64377,
+  "usage": {
+    "prompt_tokens": 152,
+    "completion_tokens": 32000,
+    "total_tokens": 32152,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 32000
+    },
+    "cost": 0,
+    "opencode": {
+      "billing_source": "go",
+      "list_cost": 0.0192228,
+      "allowance": 0.01153368,
+      "tokens": {
+        "input": 152,
+        "output": 32000,
+        "reasoning": 32000,
+        "cache_read": 0,
+        "cache_write_5m": 0,
+        "cache_write_1h": 0
+      }
+    }
+  }
+}
