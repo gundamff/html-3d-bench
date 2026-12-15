@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "model": "glm-5.3-flash",
+  "vendor": null,
+  "agent": "opencode-cli",
+  "agentVersion": "2.4.4",
+  "date": "2026-12-15",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": null,
+  "params": {
+    "maxTokens": null,
+    "temperature": null,
+    "reasoningEffort": null
+  },
+  "success": true,
+  "timing": {
+    "wallClockSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null,
+    "queueSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 36773,
+    "lines": 922,
+    "chars": 35955,
+    "nonBlankLines": 822,
+    "externalDeps": [],
+    "hasWebGLApi": true,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {
+    "requirementsTotal": 19,
+    "requirementsDone": null,
+    "interactionOk": null,
+    "visualOk": null,
+    "consoleErrors": null,
+    "score": null
+  },
+  "cost": {},
+  "verdict": "partial",
+  "failureReason": null,
+  "notes": "opencode CLI 2.4.4 + stdin<nul，模型 opencode-go/glm-5.3-flash，同 prompt.md。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": null,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
+}
