@@ -40,7 +40,7 @@ Cursor        │            │           │         │          │         
 | MiniMax M4 · 裸 API（降复杂度） | `island-分段.html` 3.8 KB | 5 项需求时正常，推理仅 193 token |
 | MiniMax M4 · opencode CLI 2.4.4 | ❌ 无输出 | 跑 30 分钟后会话仍为空 |
 | MiniMax M4 · WorkBuddy | `island-cabin.html` | 第三方产出，未拿到完整复现条件 |
-| Claude Opus 5.5 · Cursor | `results/opus-5.5/cursor/output.html` 56.5 KB | 11-12 采集，提示词未记录（非本提示词）；作者认为视觉最好的一版 |
+| Claude Opus 5.5 · Cursor | `results/opus-5.5/cursor/output.html` 56.5 KB | v1-island-cabin 提示词；作者认为视觉最好的一版 |
 | 豆包 | `doubao.html` 32.4 KB | 场景未知（非本提示词） |
 | 未记录 | `island-house.html` 44.5 KB | 11-12 产出，模型来源不明 |
 
@@ -54,13 +54,13 @@ Cursor        │            │           │         │          │         
 | deepseek-v4.1-flash-1214 · opencode-cli（149 KB） | <img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480"> |
 | glm-5.3-flash · opencode-cli（36 KB） | <img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480"> |
 | kimi-k3 · opencode-cli（35 KB） | <img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480"> |
+| Claude Opus 5.5 · Cursor（56 KB） | <img src="results/opus-5.5/cursor/screenshot.png" width="480"> |
 | qwen3.8-flash · opencode-cli（42 KB） | <img src="results/qwen3.8-flash/opencode-cli-2.4.4/screenshot.png" width="480"> |
 
 历史基线（非本提示词，仅留档）：
 
 | 样本 | 截图 |
 |---|---|
-| Claude Opus 5.5 · Cursor | <img src="results/opus-5.5/cursor/screenshot.png" width="480"> |
 | doubao | <img src="results/doubao/unknown/screenshot.png" width="480"> |
 | unknown | <img src="results/unknown/unknown/screenshot.png" width="480"> |
 | minimax-m4 · api-raw-low-complexity | <img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480"> |
