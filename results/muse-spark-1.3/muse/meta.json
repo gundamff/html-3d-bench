@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "model": "muse-spark-1.3",
+  "vendor": "Meta",
+  "agent": "muse",
+  "agentVersion": "unknown",
+  "date": "2026-12-31",
+  "startedAt": "2026-12-31T14:20:24+08:00",
+  "endedAt": "2026-12-31T14:34:11+08:00",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": null,
+  "params": {
+    "maxTokens": null,
+    "temperature": null,
+    "reasoningEffort": null
+  },
+  "success": true,
+  "timing": {
+    "wallClockSec": 827,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 90577,
+    "lines": 1887,
+    "chars": 90133,
+    "nonBlankLines": 1719,
+    "externalDeps": [
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+      "https://unpkg.com/three@0.160.0/build/three.min.js"
+    ],
+    "hasWebGLApi": true,
+    "externalDepCount": 2,
+    "selfContained": false
+  },
+  "quality": {
+    "requirementsTotal": 19,
+    "requirementsDone": 19,
+    "requirementDetail": {
+      "木屋带烟囱": true,
+      "树": true,
+      "石头": true,
+      "花": true,
+      "小径": true,
+      "栅栏": true,
+      "小船": true,
+      "鼠标拖动旋转": true,
+      "滚轮缩放": true,
+      "点木门开关": true,
+      "点烟囱炊烟": true,
+      "昼夜自动交替": true,
+      "时间条": true,
+      "海面波光": true,
+      "三渲二卡通渲染": true,
+      "描边": true,
+      "色块分层": true,
+      "柔和光照": true,
+      "整体清新": true
+    },
+    "interactionOk": true,
+    "visualOk": true,
+    "consoleErrors": 0,
+    "score": null,
+    "scoreNote": "提交者不自评，待维护者人工评分。"
+  },
+  "cost": {
+    "inputPerMTok": null,
+    "outputPerMTok": null,
+    "estimatedUSD": null,
+    "priceSnapshotAt": null
+  },
+  "verdict": "success",
+  "failureReason": null,
+  "notes": "Muse（Muse Spark 1.3）单次生成：用户以 prompts/v1-island-cabin.md 原文提问，agent 构建并自检（桌面/手机截图、开门/炊烟按钮、黄昏/夜晚预设实测通过，无控制台错误）后交付。wallClockSec 为提问到交付完成的墙钟时间（含构建与审计），token/工具调用/采样参数产品侧未暴露，记 null。交付版 HTML 带内嵌 three.js 离线兜底（约 1.15MB base64）；为符合提示词『Three.js 通过 CDN 引入』并避免产物字节数失真，提交版仅把该内嵌兜底替换为第二个 CDN 兜底，场景代码未改。screenshot.png 为 1280×720 无头浏览器默认视角截图（沙箱无法访问 CDN，截图时走内嵌兜底渲染，画面与 CDN 版一致）。控制台有 MeshToonMaterial flatShading 属性警告（warning，非 error）。"
+}
