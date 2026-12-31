@@ -41,29 +41,35 @@ Cursor        │            │           │         │          │         
 | MiniMax M4 · opencode CLI 2.4.4 | ❌ 无输出 | 跑 30 分钟后会话仍为空 |
 | MiniMax M4 · WorkBuddy | `island-cabin.html` | 第三方产出，未拿到完整复现条件 |
 | Claude Opus 5.5 · Cursor | `results/opus-5.5/cursor/output.html` 56.5 KB | v1-island-cabin 提示词；作者认为视觉最好的一版 |
+| Muse Spark 1.3 · Muse | `results/muse-spark-1.3/muse/output.html` 90.6 KB | v1-island-cabin；`verdict=success`，19/19 |
 | 豆包 | `doubao.html` 32.4 KB | 场景未知（非本提示词） |
 | 未记录 | `island-house.html` 44.5 KB | 11-12 产出，模型来源不明 |
 
-## 结果截图
+## 结果截图与预览
 
-主测试 `v1-island-cabin` 可排行样本（1280×720，无头浏览器默认视角）：
+主测试 `v1-island-cabin` 可排行样本（1280×720，无头浏览器默认视角）。
 
-| 模型 · Agent | 截图 |
-|---|---|
-| Qwen4-35B-A3B · api-raw（19/19，19 KB，172s） | <img src="results/qwen4-35b/api-raw/screenshot.png" width="480"> |
-| deepseek-v4.1-flash-1214 · opencode-cli（149 KB） | <img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480"> |
-| glm-5.3-flash · opencode-cli（36 KB） | <img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480"> |
-| kimi-k3 · opencode-cli（35 KB） | <img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480"> |
-| Claude Opus 5.5 · Cursor（56 KB） | <img src="results/opus-5.5/cursor/screenshot.png" width="480"> |
-| qwen3.8-flash · opencode-cli（42 KB） | <img src="results/qwen3.8-flash/opencode-cli-2.4.4/screenshot.png" width="480"> |
+**预览链接**走 [htmlpreview.github.io](https://htmlpreview.github.io/)（拉取仓库里的 HTML 并以网页渲染）。不要点 GitHub `blob` 页——那只显示源码。本仓库尚未启用 GitHub Pages（`*.github.io` 目前 404）。
 
-历史基线（非本提示词，仅留档）：
+| 模型 · Agent | 截图 | 预览 |
+|---|---|---|
+| Qwen4-35B-A3B · api-raw（19/19，19 KB，172s） | <img src="results/qwen4-35b/api-raw/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/qwen4-35b/api-raw/output.html) |
+| muse-spark-1.3 · muse（19/19，91 KB，827s） | <img src="results/muse-spark-1.3/muse/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/muse-spark-1.3/muse/output.html) |
+| deepseek-v4.1-flash-1214 · opencode-cli（149 KB） | <img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/output.html) |
+| glm-5.3-flash · opencode-cli（36 KB） | <img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/glm-5.3-flash/opencode-cli-2.4.4/output.html) |
+| kimi-k3 · opencode-cli（35 KB） | <img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/kimi-k3/opencode-cli-2.4.4/output.html) |
+| Claude Opus 5.5 · Cursor（56 KB） | <img src="results/opus-5.5/cursor/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/opus-5.5/cursor/output.html) |
+| qwen3.8-flash · opencode-cli（42 KB） | <img src="results/qwen3.8-flash/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/qwen3.8-flash/opencode-cli-2.4.4/output.html) |
 
-| 样本 | 截图 |
-|---|---|
-| doubao | <img src="results/doubao/unknown/screenshot.png" width="480"> |
-| unknown | <img src="results/unknown/unknown/screenshot.png" width="480"> |
-| minimax-m4 · api-raw-low-complexity | <img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480"> |
+历史基线与其它有产物样本（含非本提示词，仅留档）：
+
+| 样本 | 截图 | 预览 |
+|---|---|---|
+| doubao | <img src="results/doubao/unknown/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/doubao/unknown/output.html) |
+| unknown | <img src="results/unknown/unknown/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/unknown/unknown/output.html) |
+| minimax-m4 · api-raw-low-complexity | <img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480"> | [打开](https://htmlpreview.github.io/?https://github.com/gundamff/html-3d-bench/blob/master/results/minimax-m4/api-raw-low-complexity/output.html) |
+
+无产物（空文件 / 未写出 HTML）不提供预览：`minimax-m4/api-raw`、`minimax-m4/opencode-cli-2.4.4`、`deepseek-v4.1-flash-1214/api-raw`。
 
 ## 提示词版本
 

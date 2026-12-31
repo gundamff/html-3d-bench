@@ -11,11 +11,12 @@
 | # | 模型 | Agent | 需求 | 墙钟(秒) | 产出字节 | 可见占比 | 冗余占比 | 自包含 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Qwen4-35B-A3B | api-raw | 19/19 | 172.0 | 19384 | — | — | 否 |
-| 2 | deepseek-v4.1-flash-1214 | opencode-cli | —/19 | — | 149024 | — | — | 否 |
-| 3 | glm-5.3-flash | opencode-cli | —/19 | — | 36773 | — | — | 是 |
-| 4 | kimi-k3 | opencode-cli | —/19 | — | 35121 | — | — | 是 |
-| 5 | opus-5.5 | cursor | —/— | — | 56495 | — | — | 是 |
-| 6 | qwen3.8-flash | opencode-cli | —/19 | — | 42260 | — | — | 是 |
+| 2 | muse-spark-1.3 | muse | 19/19 | 827 | 90577 | — | — | 否 |
+| 3 | deepseek-v4.1-flash-1214 | opencode-cli | —/19 | — | 149024 | — | — | 否 |
+| 4 | glm-5.3-flash | opencode-cli | —/19 | — | 36773 | — | — | 是 |
+| 5 | kimi-k3 | opencode-cli | —/19 | — | 35121 | — | — | 是 |
+| 6 | opus-5.5 | cursor | —/— | — | 56495 | — | — | 是 |
+| 7 | qwen3.8-flash | opencode-cli | —/19 | — | 42260 | — | — | 是 |
 
 ## v1-island-cabin-strict (降复杂度变体：只保留 5 项需求)
 
