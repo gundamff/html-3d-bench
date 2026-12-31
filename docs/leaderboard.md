@@ -14,13 +14,14 @@
 | 2 | muse-spark-1.3 | muse | 19/19 | 827 | 90577 | — | — | 否 |
 | 3 | composer-2.5 | cursor | —/19 | 131 | 22425 | — | — | 是 |
 | 4 | deepseek-v4.1-flash-1214 | opencode-cli | —/19 | — | 149024 | — | — | 否 |
-| 5 | gemini-4-neon-high | agy | —/19 | — | 126972 | — | — | 否 |
-| 6 | gemini-helium-high | agy | —/19 | — | 124491 | — | — | 否 |
-| 7 | glm-5.3-flash | opencode-cli | —/19 | — | 36773 | — | — | 是 |
-| 8 | grok-4.7-high | cursor | —/19 | — | 42285 | — | — | 否 |
-| 9 | kimi-k3 | opencode-cli | —/19 | — | 35121 | — | — | 是 |
-| 10 | opus-5.5 | cursor | —/— | — | 56495 | — | — | 是 |
-| 11 | qwen3.8-flash | opencode-cli | —/19 | — | 42260 | — | — | 是 |
+| 5 | gemini-4-carbon-high | agy | —/19 | — | 134653 | — | — | 否 |
+| 6 | gemini-4-neon-high | agy | —/19 | — | 126972 | — | — | 否 |
+| 7 | gemini-helium-high | agy | —/19 | — | 124491 | — | — | 否 |
+| 8 | glm-5.3-flash | opencode-cli | —/19 | — | 36773 | — | — | 是 |
+| 9 | grok-4.7-high | cursor | —/19 | — | 42285 | — | — | 否 |
+| 10 | kimi-k3 | opencode-cli | —/19 | — | 35121 | — | — | 是 |
+| 11 | opus-5.5 | cursor | —/— | — | 56495 | — | — | 是 |
+| 12 | qwen3.8-flash | opencode-cli | —/19 | — | 42260 | — | — | 是 |
 
 ## v1-island-cabin-strict (降复杂度变体：只保留 5 项需求)
 
