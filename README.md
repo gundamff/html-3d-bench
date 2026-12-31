@@ -16,14 +16,14 @@
 ## 测试矩阵
 
 ```
-              │ MiniMax │ Qwen4 │ GLM │ Opus │ DeepSeek │ Doubao │ composer-2.5 │ grok-4.7 │ gemini-4-neon │ gemini-helium │ gpt-6.2-sol │
-──────────────┼─────────┼───────┼─────┼──────┼──────────┼────────┼──────────────┼─────────┼───────────────┼───────────────┼─────────────┤
-裸 API 调用    │    ✓    │   ✓   │     │      │    ✓     │        │              │         │               │               │             │
-opencode CLI  │    ✓    │       │  ✓  │      │    ✓     │        │              │         │               │               │             │
-WorkBuddy     │    ✓    │       │     │      │          │        │              │         │               │               │             │
-Muse          │         │       │     │      │          │        │              │         │               │               │             │
-agy           │         │       │     │      │          │        │              │         │       ✓       │       ✓       │             │
-Cursor        │         │       │     │  ✓   │          │        │      ✓       │    ✓    │               │               │   failed    │
+              │ MiniMax │ Qwen4 │ GLM │ Opus │ DeepSeek │ Doubao │ composer-2.5 │ grok-4.7 │ gemini-4-neon │ gemini-helium │ gemini-4-carbon │ gpt-6.2-sol │
+──────────────┼─────────┼───────┼─────┼──────┼──────────┼────────┼──────────────┼─────────┼───────────────┼───────────────┼─────────────────┼─────────────┤
+裸 API 调用    │    ✓    │   ✓   │     │      │    ✓     │        │              │         │               │               │                 │             │
+opencode CLI  │    ✓    │       │  ✓  │      │    ✓     │        │              │         │               │               │                 │             │
+WorkBuddy     │    ✓    │       │     │      │          │        │              │         │               │               │                 │             │
+Muse          │         │       │     │      │          │        │              │         │               │               │                 │             │
+agy           │         │       │     │      │          │        │              │         │       ✓       │       ✓       │        ✓        │             │
+Cursor        │         │       │     │  ✓   │          │        │      ✓       │    ✓    │               │               │                 │   failed    │
 ```
 
 - **横着看**（同一 agent）：固定工具封装，比较模型
@@ -47,8 +47,8 @@ Cursor        │         │       │     │  ✓   │          │        �
 | grok-4.7-high · Cursor CLI | `results/grok-4.7-high/cursor/output.html` 42 KB | v1-island-cabin；未自评 |
 | gemini-4-neon-high · agy | `results/gemini-4-neon-high/agy/output.html` 127 KB | v1-island-cabin；家里电脑经 Clash 代理生成；未自评 |
 | gemini-helium-high · agy | `results/gemini-helium-high/agy/output.html` 124 KB | v1-island-cabin；家里电脑经 Clash 代理生成；未自评 |
+| gemini-4-carbon-high · agy | `results/gemini-4-carbon-high/agy/output.html` 135 KB | v1-island-cabin；家里电脑经 Clash 代理生成；未自评 |
 | gpt-6.2-sol-high · Cursor CLI | ❌ 无输出 | 经代理后返回「GPT-6.2 Sol is not included in your weekly usage」 |
-| gemini-4-carbon-high · agy | （未收录） | 仍在生成或卡住，本次不收录 |
 | 豆包 | `doubao.html` 32.4 KB | 场景未知（非本提示词） |
 | 未记录 | `island-house.html` 44.5 KB | 11-12 产出，模型来源不明 |
 
@@ -64,6 +64,7 @@ Cursor        │         │       │     │  ✓   │          │        �
 | muse-spark-1.3 · muse（19/19，91 KB，827s）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/muse-spark-1.3/muse/output.html) | [<img src="results/muse-spark-1.3/muse/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/muse-spark-1.3/muse/output.html) |
 | gemini-4-neon-high · agy（127 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/gemini-4-neon-high/agy/output.html) | [<img src="results/gemini-4-neon-high/agy/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/gemini-4-neon-high/agy/output.html) |
 | gemini-helium-high · agy（124 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/gemini-helium-high/agy/output.html) | [<img src="results/gemini-helium-high/agy/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/gemini-helium-high/agy/output.html) |
+| gemini-4-carbon-high · agy（135 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/gemini-4-carbon-high/agy/output.html) | [<img src="results/gemini-4-carbon-high/agy/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/gemini-4-carbon-high/agy/output.html) |
 | deepseek-v4.1-flash-1214 · opencode-cli（149 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/output.html) | [<img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/output.html) |
 | glm-5.3-flash · opencode-cli（36 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/glm-5.3-flash/opencode-cli-2.4.4/output.html) | [<img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/glm-5.3-flash/opencode-cli-2.4.4/output.html) |
 | kimi-k3 · opencode-cli（35 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/kimi-k3/opencode-cli-2.4.4/output.html) | [<img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/kimi-k3/opencode-cli-2.4.4/output.html) |
