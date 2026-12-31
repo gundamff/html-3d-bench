@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "model": "composer-2.5",
+  "vendor": "Cursor",
+  "agent": "cursor",
+  "agentVersion": "cli",
+  "date": "2026-12-31",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": null,
+  "params": {
+    "maxTokens": null,
+    "temperature": null,
+    "reasoningEffort": null
+  },
+  "success": true,
+  "timing": {
+    "wallClockSec": 131,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 22425,
+    "lines": 696,
+    "chars": 22307,
+    "nonBlankLines": 619,
+    "externalDeps": [],
+    "hasWebGLApi": true,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {
+    "requirementsTotal": 19,
+    "requirementsDone": null,
+    "interactionOk": null,
+    "visualOk": null,
+    "consoleErrors": null,
+    "score": null,
+    "scoreNote": "提交者不自评，待维护者人工评分。"
+  },
+  "cost": {},
+  "verdict": "partial",
+  "failureReason": null,
+  "notes": "Cursor CLI，模型 composer-2.5；提示词 prompts/v1-island-cabin.md。墙钟约 131 秒（提问到交付）。token/工具调用未采集。screenshot.png 为 1280×720 无头浏览器（SwiftShader）默认视角截图；与投稿附件同场景，附件为 1280×800。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": 171.1832,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
+}

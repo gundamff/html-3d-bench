@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "model": "gemini-4-neon-high",
+  "vendor": "Google",
+  "agent": "agy",
+  "agentVersion": "unknown",
+  "date": "2026-12-31",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": null,
+  "params": {
+    "maxTokens": null,
+    "temperature": null,
+    "reasoningEffort": "high"
+  },
+  "success": true,
+  "timing": {
+    "wallClockSec": null,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 126972,
+    "lines": 3318,
+    "chars": 126334,
+    "nonBlankLines": 2720,
+    "externalDeps": [
+      "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+      "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
+    ],
+    "hasWebGLApi": true,
+    "externalDepCount": 2,
+    "selfContained": false
+  },
+  "quality": {
+    "requirementsTotal": 19,
+    "requirementsDone": null,
+    "interactionOk": null,
+    "visualOk": null,
+    "consoleErrors": null,
+    "score": null,
+    "scoreNote": "提交者不自评，待维护者人工评分。"
+  },
+  "cost": {},
+  "verdict": "partial",
+  "failureReason": null,
+  "notes": "agy，模型 gemini-4-neon-high；提示词 prompts/v1-island-cabin.md。在投稿者家里电脑经本机 Clash 代理生成。墙钟/token/工具调用未采集。screenshot.png 为 1280×720 无头浏览器（SwiftShader）默认视角截图；与投稿附件同场景（昼夜自动流转导致时刻略有差别），附件为 1280×800。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": null,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": 2,
+    "selfContained": false,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
+}

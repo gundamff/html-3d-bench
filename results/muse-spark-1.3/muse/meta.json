@@ -92,5 +92,19 @@
   },
   "verdict": "success",
   "failureReason": null,
-  "notes": "Muse（Muse Spark 1.3）单次生成：用户以 prompts/v1-island-cabin.md 原文提问，agent 构建并自检（桌面/手机截图、开门/炊烟按钮、黄昏/夜晚预设实测通过，无控制台错误）后交付。wallClockSec 为提问到交付完成的墙钟时间（含构建与审计），token/工具调用/采样参数产品侧未暴露，记 null。交付版 HTML 带内嵌 three.js 离线兜底（约 1.15MB base64）；为符合提示词『Three.js 通过 CDN 引入』并避免产物字节数失真，提交版仅把该内嵌兜底替换为第二个 CDN 兜底，场景代码未改。screenshot.png 为 1280×720 无头浏览器默认视角截图（沙箱无法访问 CDN，截图时走内嵌兜底渲染，画面与 CDN 版一致）。控制台有 MeshToonMaterial flatShading 属性警告（warning，非 error）。"
+  "notes": "Muse（Muse Spark 1.3）单次生成：用户以 prompts/v1-island-cabin.md 原文提问，agent 构建并自检（桌面/手机截图、开门/炊烟按钮、黄昏/夜晚预设实测通过，无控制台错误）后交付。wallClockSec 为提问到交付完成的墙钟时间（含构建与审计），token/工具调用/采样参数产品侧未暴露，记 null。交付版 HTML 带内嵌 three.js 离线兜底（约 1.15MB base64）；为符合提示词『Three.js 通过 CDN 引入』并避免产物字节数失真，提交版仅把该内嵌兜底替换为第二个 CDN 兜底，场景代码未改。screenshot.png 为 1280×720 无头浏览器默认视角截图（沙箱无法访问 CDN，截图时走内嵌兜底渲染，画面与 CDN 版一致）。控制台有 MeshToonMaterial flatShading 属性警告（warning，非 error）。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": 109.5248,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": 2,
+    "selfContained": false,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
 }

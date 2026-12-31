@@ -16,13 +16,14 @@
 ## 测试矩阵
 
 ```
-              │ MiniMax M4 │ Qwen4 Max │ GLM-5.4 │ Opus 5.5 │ DeepSeek V4.1 │ Doubao │
-──────────────┼────────────┼───────────┼─────────┼──────────┼───────────────┼────────┤
-裸 API 调用    │            │           │         │          │               │        │
-opencode CLI  │            │           │         │          │               │        │
-WorkBuddy     │     ✓      │           │         │          │               │        │
-Claude Code   │            │           │         │          │               │        │
-Cursor        │            │           │         │          │               │        │
+              │ MiniMax │ Qwen4 │ GLM │ Opus │ DeepSeek │ Doubao │ composer-2.5 │ grok-4.7 │ gemini-4-neon │ gemini-helium │ gpt-6.2-sol │
+──────────────┼─────────┼───────┼─────┼──────┼──────────┼────────┼──────────────┼─────────┼───────────────┼───────────────┼─────────────┤
+裸 API 调用    │    ✓    │   ✓   │     │      │    ✓     │        │              │         │               │               │             │
+opencode CLI  │    ✓    │       │  ✓  │      │    ✓     │        │              │         │               │               │             │
+WorkBuddy     │    ✓    │       │     │      │          │        │              │         │               │               │             │
+Muse          │         │       │     │      │          │        │              │         │               │               │             │
+agy           │         │       │     │      │          │        │              │         │       ✓       │       ✓       │             │
+Cursor        │         │       │     │  ✓   │          │        │      ✓       │    ✓    │               │               │   failed    │
 ```
 
 - **横着看**（同一 agent）：固定工具封装，比较模型
@@ -42,6 +43,12 @@ Cursor        │            │           │         │          │         
 | MiniMax M4 · WorkBuddy | `island-cabin.html` | 第三方产出，未拿到完整复现条件 |
 | Claude Opus 5.5 · Cursor | `results/opus-5.5/cursor/output.html` 56.5 KB | v1-island-cabin 提示词；作者认为视觉最好的一版 |
 | Muse Spark 1.3 · Muse | `results/muse-spark-1.3/muse/output.html` 90.6 KB | v1-island-cabin；`verdict=success`，19/19 |
+| composer-2.5 · Cursor CLI | `results/composer-2.5/cursor/output.html` 22 KB | v1-island-cabin；墙钟约 131s；未自评 |
+| grok-4.7-high · Cursor CLI | `results/grok-4.7-high/cursor/output.html` 42 KB | v1-island-cabin；未自评 |
+| gemini-4-neon-high · agy | `results/gemini-4-neon-high/agy/output.html` 127 KB | v1-island-cabin；家里电脑经 Clash 代理生成；未自评 |
+| gemini-helium-high · agy | `results/gemini-helium-high/agy/output.html` 124 KB | v1-island-cabin；家里电脑经 Clash 代理生成；未自评 |
+| gpt-6.2-sol-high · Cursor CLI | ❌ 无输出 | 经代理后返回「GPT-6.2 Sol is not included in your weekly usage」 |
+| gemini-4-carbon-high · agy | （未收录） | 仍在生成或卡住，本次不收录 |
 | 豆包 | `doubao.html` 32.4 KB | 场景未知（非本提示词） |
 | 未记录 | `island-house.html` 44.5 KB | 11-12 产出，模型来源不明 |
 
@@ -51,27 +58,31 @@ Cursor        │            │           │         │          │         
 
 **预览链接**走本仓库 [GitHub Pages](https://gundamff.github.io/html-3d-bench/) 上的同路径文件（浏览器按 `text/html` 直接打开）。不要点 GitHub `blob` 页——那只显示源码。也不要用 htmlpreview 一类代理：部分样本含 ES module / import map / `document.write` CDN 兜底，经代理后会空白或卡在加载。
 
-| 模型 · Agent | 截图 | 预览 |
-|---|---|---|
-| Qwen4-35B-A3B · api-raw（19/19，19 KB，172s） | <img src="results/qwen4-35b/api-raw/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/qwen4-35b/api-raw/extracted.html) |
-| muse-spark-1.3 · muse（19/19，91 KB，827s） | <img src="results/muse-spark-1.3/muse/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/muse-spark-1.3/muse/output.html) |
-| deepseek-v4.1-flash-1214 · opencode-cli（149 KB） | <img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/output.html) |
-| glm-5.3-flash · opencode-cli（36 KB） | <img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/glm-5.3-flash/opencode-cli-2.4.4/output.html) |
-| kimi-k3 · opencode-cli（35 KB） | <img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/kimi-k3/opencode-cli-2.4.4/output.html) |
-| Claude Opus 5.5 · Cursor（56 KB） | <img src="results/opus-5.5/cursor/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/opus-5.5/cursor/output.html) |
-| qwen3.8-flash · opencode-cli（42 KB） | <img src="results/qwen3.8-flash/opencode-cli-2.4.4/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/qwen3.8-flash/opencode-cli-2.4.4/output.html) |
+| 模型 · Agent | 截图 |
+|---|---|
+| Qwen4-35B-A3B · api-raw（19/19，19 KB，172s）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/qwen4-35b/api-raw/extracted.html) | [<img src="results/qwen4-35b/api-raw/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/qwen4-35b/api-raw/extracted.html) |
+| muse-spark-1.3 · muse（19/19，91 KB，827s）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/muse-spark-1.3/muse/output.html) | [<img src="results/muse-spark-1.3/muse/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/muse-spark-1.3/muse/output.html) |
+| gemini-4-neon-high · agy（127 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/gemini-4-neon-high/agy/output.html) | [<img src="results/gemini-4-neon-high/agy/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/gemini-4-neon-high/agy/output.html) |
+| gemini-helium-high · agy（124 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/gemini-helium-high/agy/output.html) | [<img src="results/gemini-helium-high/agy/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/gemini-helium-high/agy/output.html) |
+| deepseek-v4.1-flash-1214 · opencode-cli（149 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/output.html) | [<img src="results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/deepseek-v4.1-flash-1214/opencode-cli-2.4.4/output.html) |
+| glm-5.3-flash · opencode-cli（36 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/glm-5.3-flash/opencode-cli-2.4.4/output.html) | [<img src="results/glm-5.3-flash/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/glm-5.3-flash/opencode-cli-2.4.4/output.html) |
+| kimi-k3 · opencode-cli（35 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/kimi-k3/opencode-cli-2.4.4/output.html) | [<img src="results/kimi-k3/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/kimi-k3/opencode-cli-2.4.4/output.html) |
+| Claude Opus 5.5 · Cursor（56 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/opus-5.5/cursor/output.html) | [<img src="results/opus-5.5/cursor/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/opus-5.5/cursor/output.html) |
+| grok-4.7-high · Cursor CLI（42 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/grok-4.7-high/cursor/output.html) | [<img src="results/grok-4.7-high/cursor/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/grok-4.7-high/cursor/output.html) |
+| composer-2.5 · Cursor CLI（22 KB，131s）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/composer-2.5/cursor/output.html) | [<img src="results/composer-2.5/cursor/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/composer-2.5/cursor/output.html) |
+| qwen3.8-flash · opencode-cli（42 KB）<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/qwen3.8-flash/opencode-cli-2.4.4/output.html) | [<img src="results/qwen3.8-flash/opencode-cli-2.4.4/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/qwen3.8-flash/opencode-cli-2.4.4/output.html) |
 
 > Qwen4 的 `output.html` 是 Markdown 包裹（说明文字 + \`\`\`html 围栏），Pages 上会把说明叠在场景上；预览改指向同目录干净的 [`extracted.html`](https://gundamff.github.io/html-3d-bench/results/qwen4-35b/api-raw/extracted.html)。
 
 历史基线与其它有产物样本（含非本提示词，仅留档）：
 
-| 样本 | 截图 | 预览 |
-|---|---|---|
-| doubao | <img src="results/doubao/unknown/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/doubao/unknown/output.html) |
-| unknown | <img src="results/unknown/unknown/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/unknown/unknown/output.html) |
-| minimax-m4 · api-raw-low-complexity | <img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480"> | [打开](https://gundamff.github.io/html-3d-bench/results/minimax-m4/api-raw-low-complexity/output.html) |
+| 样本 | 截图 |
+|---|---|
+| doubao<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/doubao/unknown/output.html) | [<img src="results/doubao/unknown/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/doubao/unknown/output.html) |
+| unknown<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/unknown/unknown/output.html) | [<img src="results/unknown/unknown/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/unknown/unknown/output.html) |
+| minimax-m4 · api-raw-low-complexity<br>[打开预览](https://gundamff.github.io/html-3d-bench/results/minimax-m4/api-raw-low-complexity/output.html) | [<img src="results/minimax-m4/api-raw-low-complexity/screenshot.png" width="480">](https://gundamff.github.io/html-3d-bench/results/minimax-m4/api-raw-low-complexity/output.html) |
 
-无产物（空文件 / 未写出 HTML）不提供预览：`minimax-m4/api-raw`、`minimax-m4/opencode-cli-2.4.4`、`deepseek-v4.1-flash-1214/api-raw`。
+无产物（空文件 / 未写出 HTML）不提供预览：`minimax-m4/api-raw`、`minimax-m4/opencode-cli-2.4.4`、`deepseek-v4.1-flash-1214/api-raw`、`gpt-6.2-sol-high/cursor`。
 
 ## 提示词版本
 
