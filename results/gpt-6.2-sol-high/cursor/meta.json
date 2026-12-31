@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "model": "gpt-6.2-sol-high",
+  "vendor": "OpenAI",
+  "agent": "cursor",
+  "agentVersion": "cli",
+  "date": "2026-12-31",
+  "prompt": "v1-island-cabin",
+  "promptHash": "0b173b8b1fd3e651",
+  "attempt": 1,
+  "coldStart": null,
+  "params": {
+    "maxTokens": null,
+    "temperature": null,
+    "reasoningEffort": "high"
+  },
+  "success": false,
+  "timing": {
+    "wallClockSec": null,
+    "queueSec": null,
+    "timeToFirstTokenSec": null,
+    "thinkingSec": null,
+    "writingSec": null,
+    "timeoutSec": null
+  },
+  "tokens": {
+    "prompt": null,
+    "completion": null,
+    "reasoning": null,
+    "visible": null,
+    "cached": null,
+    "total": null
+  },
+  "tools": {
+    "calls": null,
+    "failed": null,
+    "retries": null,
+    "byName": null,
+    "maxDepth": null
+  },
+  "output": {
+    "path": "output.html",
+    "bytes": 0,
+    "lines": 1,
+    "chars": 0,
+    "nonBlankLines": 0,
+    "externalDeps": [],
+    "hasWebGLApi": false,
+    "externalDepCount": 0,
+    "selfContained": true
+  },
+  "quality": {},
+  "cost": {},
+  "verdict": "failed",
+  "failureReason": "经代理后不再是地区错误，而是返回「GPT-6.2 Sol is not included in your weekly usage」；无 HTML 产物",
+  "notes": "Cursor CLI，模型 gpt-6.2-sol-high；提示词 prompts/v1-island-cabin.md。失败记录，output.html 为空文件，无截图。",
+  "derived": {
+    "visible": null,
+    "visibleTokenRatio": null,
+    "reasoningTokenRatio": null,
+    "overheadRatio": null,
+    "tokensPerVisibleChar": null,
+    "outputBytesPerSec": null,
+    "tokensPerSec": null,
+    "tokensPerCall": null,
+    "externalDepCount": 0,
+    "selfContained": true,
+    "estimatedUSD": null,
+    "timeoutTruncated": null
+  }
+}
